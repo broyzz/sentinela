@@ -1,0 +1,13 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Rodar API",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "uvicorn",
+      "args": ["sentinela.main:app", "--reload", "--port", "8003"],
+      "console": "integratedTerminal"
+    }
+  ]
+}
