@@ -2,6 +2,24 @@
 
 Comandos para o PowerShell, na pasta do projeto.
 
+## Caminho rápido: sem Docker e sem chave
+
+Você só precisa do [uv](https://docs.astral.sh/uv/). As portas 8003 e 8501 devem estar livres.
+
+```powershell
+uv run python exemplos/sem_docker.py --historico
+```
+
+Esperado: os endereços da API e do painel. Em http://127.0.0.1:8501, o painel mostra 14 dias de dois modelos
+fictícios. Sem `--historico`, ele começa vazio.
+
+Com esse terminal aberto, siga os passos 3, 4 e 5 em outro. As mensagens do trabalhador, como o `ALERTA`,
+aparecem no primeiro. Pule os testes do passo 4 que param o trabalhador ou o Redis: aqui eles não são
+separados. Encerre com `Ctrl+C`.
+
+Os dados ficam em `.dados-locais/`. Para recomeçar do zero, encerre e apague essa pasta. Se houver uma
+`GEMINI_API_KEY` no `.env`, os pedidos usam o avaliador do `.env`; o histórico é sempre do simulado.
+
 ## 1. Preparar
 
 Você precisa do [uv](https://docs.astral.sh/uv/) e do Docker Desktop em execução.
@@ -100,7 +118,15 @@ Não precisam de Docker nem de chave.
 uv run pytest
 ```
 
-Esperado: todos passam e 1 é pulado. O pulado exige um Langfuse real e roda no GitHub Actions.
+Esperado: todos passam e 1 é pulado. O pulado, `test_langfuse_real_recebe_etapas_e_nota`, exige um Langfuse
+real e roda no GitHub Actions, no fluxo "Langfuse real".
+
+A comparação com o DeepEval tem testes próprios, porque a biblioteca é opcional. O primeiro uso baixa
+dezenas de pacotes:
+
+```powershell
+uv run --group comparacao pytest avaliacao
+```
 
 ```powershell
 uv run python -m sentinela.medicao --avaliador simulado --conferir
@@ -113,20 +139,32 @@ Para ver a trava reprovar, mude `COBERTURA_MINIMA` de `0.6` para `0.95` em
 
 ## 7. Medir com o Gemini real
 
-Precisa da chave no `.env`. São 60 chamadas. No nível gratuito, se aparecer erro 429, acrescente
-`--pausa 6`.
+Precisa da chave no `.env`. São 60 chamadas, com pausa de 6 s entre elas: ao menos 6 minutos.
 
 ```powershell
 uv run python -m sentinela.medicao --avaliador gemini --salvar
 ```
 
-Comparação com o DeepEval, com cerca de 180 chamadas:
+Comparação com o DeepEval, com cerca de 180 chamadas e ao menos 18 minutos:
 
 ```powershell
 uv run --group comparacao python avaliacao/comparar_deepeval.py
 ```
 
-Os resultados vão para `avaliacao/resultados/`. A meta é 80% de precisão e de cobertura.
+Os resultados vão para `avaliacao/resultados/`, e o comando mostra a linha pronta para a tabela do README. A
+meta é 80% de precisão e de cobertura.
+
+Se algo der errado:
+
+| Situação | O que acontece |
+|---|---|
+| Limite por minuto (429) ou falha passageira | Espera o tempo pedido pelo Google e tenta de novo, até 5 vezes |
+| Limite diário | Para e guarda as respostas. Repita o comando depois da meia-noite do Pacífico (EUA) |
+| Chave inválida ou modelo inexistente | Para na primeira chamada e mostra o motivo |
+| Interrupção, por exemplo `Ctrl+C` | Repita o mesmo comando: só o que falta é pedido |
+
+O Google não publica o limite gratuito de cada modelo. Veja o seu em https://aistudio.google.com/rate-limit
+e, se precisar, mude a pausa com `--pausa 10`.
 
 Para o GitHub Actions também medir com o Gemini quando o detector mudar, cadastre a chave como segredo. O
 comando pede o valor sem mostrá-lo:

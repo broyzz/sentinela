@@ -160,3 +160,36 @@ do Gemini.
 
 **Tolerância de 5 pontos.** O conjunto é pequeno e o modelo real varia entre execuções. Uma margem menor
 reprovaria mudanças boas por acaso.
+
+## Demonstração sem Docker
+
+**Um script, `exemplos/sem_docker.py`, com o PostgreSQL embutido e o Redis simulado que os testes já
+usavam.** Quem avalia o projeto vê o painel com um comando, sem instalar o Docker nem criar uma chave. O
+`docker-compose.yml` continua sendo o modo principal. Alternativa descartada: trocar o PostgreSQL por SQLite
+na demonstração, que exigiria um segundo código de banco.
+
+**O trabalhador roda no mesmo processo da API**, para bastar um terminal. No uso normal, são separados.
+
+**O histórico fictício é opcional** (`--historico`). A API não aceita data no pedido, então o script analisa
+as respostas com o avaliador simulado e recua a data direto no banco. Os modelos se chamam
+`modelo-ficticio-a` e `modelo-ficticio-b`, para ninguém confundir com um resultado.
+
+## Medição à prova de limites
+
+**Cada resposta é gravada na hora**, em `avaliacao/resultados/parcial-*.jsonl`, fora do Git. O nível gratuito
+tem limite diário, e perder dezenas de chamadas por causa da última seria caro. O nome do arquivo inclui o
+modelo e a versão do prompt, para nunca misturar respostas de versões diferentes. O resultado só é publicado
+com as 60 afirmações.
+
+**Pausa padrão de 6 s com o Gemini**, cerca de 10 chamadas por minuto. É uma escolha conservadora: a página de
+limites, lida em 2026-12-26, não informa o valor do `gemini-3.5-flash-lite` no nível gratuito.
+
+**As esperas não entram no tempo médio.** Só conta a chamada que deu certo.
+
+**Os testes do DeepEval ficam em `avaliacao/`**, e não em `tests/`, porque ele é um grupo opcional. O GitHub
+Actions roda os dois.
+
+## Teste do Langfuse fora do ar
+
+**O teste encerra o cliente dentro dele mesmo**, com limite de envio de 1 s, e confere que o envio falhou. Antes, o
+SDK tentava enviar de novo ao fim do pytest, o que atrasava o encerramento e mostrava erros no terminal.

@@ -1,5 +1,7 @@
 # Sentinela
 
+[![CI](https://github.com/broyzz/sentinela/actions/workflows/ci.yml/badge.svg)](https://github.com/broyzz/sentinela/actions/workflows/ci.yml)
+
 Confere se cada afirmação de uma resposta de IA tem apoio nas fontes, registra o resultado e mostra a
 evolução da taxa de alucinação.
 
@@ -15,6 +17,11 @@ afirmações e classifica cada uma:
 | `contradita` | A fonte diz algo incompatível | "O prazo é de 30 dias" |
 | `sem_apoio` | A fonte não trata do assunto | "O frete é grátis" |
 
+![Painel com a taxa de alucinação por dia de dois modelos fictícios](docs/painel.png)
+
+*Captura real do painel, em 2026-12-26, com dados fictícios e o avaliador simulado. As taxas ilustram a
+tela e não são resultados de nenhum modelo. Para ver igual: `uv run python exemplos/sem_docker.py --historico`.*
+
 ## Situação
 
 | Parte | Como foi verificada |
@@ -23,12 +30,30 @@ afirmações e classifica cada uma:
 | PostgreSQL e Redis do `docker-compose.yml` | Testados no GitHub Actions, com os serviços reais |
 | Langfuse | Testado no GitHub Actions contra um Langfuse real, com leitura das etapas e da nota |
 | Avaliador com Gemini | **Só com respostas HTTP simuladas.** Falta executar com uma chave real |
-| Comparação com o DeepEval | **Só com um modelo falso.** Falta executar com uma chave real |
+| Comparação com o DeepEval | **Só com respostas HTTP simuladas.** Falta executar com uma chave real |
 
 ## Como rodar
 
-Requisitos: [uv](https://docs.astral.sh/uv/) e Docker. O passo a passo, com exemplos e resultados
-esperados, está em [docs/como-testar.md](docs/como-testar.md).
+O passo a passo, com exemplos e resultados esperados, está em [docs/como-testar.md](docs/como-testar.md).
+
+### Sem Docker e sem chave
+
+Requisito: [uv](https://docs.astral.sh/uv/). Um só comando sobe a API, o trabalhador e o painel:
+
+```powershell
+uv run python exemplos/sem_docker.py --historico
+```
+
+Usa um PostgreSQL embutido, um Redis simulado e o avaliador simulado. O painel fica em
+http://127.0.0.1:8501. Em outro terminal, envie 36 pedidos fictícios e veja o painel e o alerta mudarem:
+
+```powershell
+uv run python exemplos/demonstracao.py
+```
+
+### Com Docker
+
+Requisitos: uv e Docker.
 
 ```powershell
 uv sync
@@ -107,6 +132,9 @@ Para medir o Gemini e gravar o resultado:
 uv run python -m sentinela.medicao --avaliador gemini --salvar
 ```
 
+A medição respeita os limites do nível gratuito e, se parar no meio, continua de onde parou quando o
+comando é repetido.
+
 ## Limitações
 
 - O avaliador também erra. A taxa serve para acompanhar tendências, não como prova sobre um caso.
@@ -135,6 +163,7 @@ uv run python -m sentinela.medicao --avaliador gemini --salvar
 | Avaliador simulado para testes | [simulado.py](src/sentinela/avaliadores/simulado.py) |
 | Conjunto rotulado, precisão e cobertura | [medicao.py](src/sentinela/medicao.py), [conjunto.json](avaliacao/conjunto.json) |
 | Comparação com biblioteca de mercado | [comparar_deepeval.py](avaliacao/comparar_deepeval.py) |
+| Limites de uso, espera e retomada da medição | [medicao.py](src/sentinela/medicao.py) |
 | Rastreamento com Langfuse e OpenTelemetry | [rastreamento.py](src/sentinela/rastreamento.py) |
 | Indicadores e alerta | [indicadores.py](src/sentinela/indicadores.py) |
 | Painel | [painel.py](src/sentinela/painel.py) |
@@ -150,4 +179,5 @@ uv run mypy
 ```
 
 Os testes não precisam de Docker nem de chave: usam um PostgreSQL embutido, um Redis simulado e o avaliador
-simulado.
+simulado. Um teste é pulado na sua máquina porque exige um Langfuse real. Ele roda no GitHub Actions, em
+[langfuse.yml](.github/workflows/langfuse.yml).
