@@ -114,3 +114,20 @@ melhoraria o número sem melhorar o detector.
 **Comparação com o DeepEval em grupo opcional** (`--group comparacao`), porque ele traz dezenas de pacotes
 que o sistema não usa. A telemetria dele fica desligada. A métrica `FaithfulnessMetric` usa
 `penalize_ambiguous_claims=True`; sem isso, uma afirmação sem apoio contaria como correta.
+
+## T7. Rastreamento
+
+**SDK do Langfuse, que já é baseado em OpenTelemetry.** Cada etapa (`avaliar`, `aplicar_regras`,
+`gravar`) é um *span* dentro de `verificacao`. Alternativa descartada: exportar com o OpenTelemetry puro,
+que exigiria escrever à mão os atributos que o Langfuse espera.
+
+**O id do rastro é derivado do id da verificação.** As novas tentativas aparecem no mesmo rastro, e dá
+para ir de um ao outro sem guardar mais nada.
+
+**Nota `apoio`:** parte das afirmações que é apoiada, de 0 a 1. Uma resposta sem afirmações fica sem nota.
+
+**Endereço padrão local.** O padrão do SDK é a nuvem do Langfuse. Aqui o padrão é `127.0.0.1`, para nunca
+enviar dados para fora por engano.
+
+**Arquivo próprio, `docker-compose.langfuse.yml`.** O Langfuse sobe seis contêineres. Separado, quem não
+usa não paga esse peso.

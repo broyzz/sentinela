@@ -5,7 +5,9 @@ import time
 from collections.abc import Callable
 from uuid import UUID
 
-from sentinela import banco
+from langfuse import Langfuse
+
+from sentinela import banco, rastreamento
 from sentinela.avaliadores import Avaliador
 from sentinela.formatos import Classificacao, PedidoVerificacao, ResultadoAnalise, Situacao
 from sentinela.privacidade import ocultar_dados_pessoais
@@ -35,7 +37,12 @@ def aplicar_regras(pedido: PedidoVerificacao, resultado: ResultadoAnalise) -> No
             afirmacao.trecho_id = None
 
 
-def executar(pool: banco.Pool, obter_avaliador: Callable[[], Avaliador], id: UUID) -> None:
+def executar(
+    pool: banco.Pool,
+    obter_avaliador: Callable[[], Avaliador],
+    id: UUID,
+    rastreador: Langfuse | None = None,
+) -> None:
     # Recebe a função, e não o avaliador, para que um erro de configuração (como a chave
     # ausente) também apareça no motivo da falha.
     pedido = banco.carregar_pendente(pool, id)
@@ -43,24 +50,62 @@ def executar(pool: banco.Pool, obter_avaliador: Callable[[], Avaliador], id: UUI
         log.info("Verificação %s já terminou ou não existe; nada a fazer", id)
         return
 
-    inicio = time.perf_counter()
-    try:
-        resultado = obter_avaliador().avaliar(pedido)
-        aplicar_regras(pedido, resultado)
-    except Exception as erro:
-        motivo = ocultar_dados_pessoais(f"{type(erro).__name__}: {erro}")[:LIMITE_MOTIVO]
-        motivo = motivo.replace("\x00", "")
-        situacao = banco.registrar_falha(pool, id, motivo, MAXIMO_TENTATIVAS)
-        if situacao == Situacao.PENDENTE:
-            raise AnaliseFalhou(motivo) from erro
-        log.error("Verificação %s falhou após %d tentativas: %s", id, MAXIMO_TENTATIVAS, motivo)
-        return
+    rastreador = rastreador or rastreamento.obter_cliente()
+    with rastreador.start_as_current_observation(
+        name="verificacao",
+        trace_context=rastreamento.contexto_da_verificacao(id),
+        input={"pergunta": pedido.pergunta, "resposta": pedido.resposta},
+        metadata={
+            "verificacao_id": str(id),
+            "origem": pedido.origem,
+            "modelo": pedido.modelo,
+            "versao_prompt": pedido.versao_prompt,
+        },
+    ) as raiz:
+        try:
+            resultado = _avaliar(rastreador, obter_avaliador, pedido)
+        except Exception as erro:
+            motivo = ocultar_dados_pessoais(f"{type(erro).__name__}: {erro}")
+            motivo = motivo.replace("\x00", "")[:LIMITE_MOTIVO]
+            raiz.update(level="ERROR", status_message=motivo)
+            situacao = banco.registrar_falha(pool, id, motivo, MAXIMO_TENTATIVAS)
+            if situacao == Situacao.PENDENTE:
+                raise AnaliseFalhou(motivo) from erro
+            log.error("Verificação %s falhou após %d tentativas: %s", id, MAXIMO_TENTATIVAS, motivo)
+            return
 
-    resultado.tempo_ms = round((time.perf_counter() - inicio) * 1000)
-    if banco.concluir(pool, id, resultado):
+        with rastreador.start_as_current_observation(name="gravar"):
+            gravou = banco.concluir(pool, id, resultado)
+        raiz.update(output=[a.model_dump(mode="json") for a in resultado.afirmacoes])
+
+    if gravou:
+        rastreamento.registrar_nota(rastreador, id, resultado)
         log.info(
             "Verificação %s concluída: %d afirmações em %d ms",
             id,
             len(resultado.afirmacoes),
             resultado.tempo_ms,
         )
+
+
+def _avaliar(
+    rastreador: Langfuse, obter_avaliador: Callable[[], Avaliador], pedido: PedidoVerificacao
+) -> ResultadoAnalise:
+    with rastreador.start_as_current_observation(
+        name="avaliar",
+        as_type="generation",
+        input=pedido.model_dump(include={"resposta", "trechos"}),
+    ) as etapa:
+        inicio = time.perf_counter()
+        resultado = obter_avaliador().avaliar(pedido)
+        resultado.tempo_ms = round((time.perf_counter() - inicio) * 1000)
+        etapa.update(
+            model=resultado.modelo_avaliador,
+            version=resultado.versao_prompt_avaliador,
+            output=[a.model_dump(mode="json") for a in resultado.afirmacoes],
+            usage_details={"input": resultado.tokens_entrada, "output": resultado.tokens_saida},
+            cost_details=None if resultado.custo_usd is None else {"total": resultado.custo_usd},
+        )
+    with rastreador.start_as_current_observation(name="aplicar_regras"):
+        aplicar_regras(pedido, resultado)
+    return resultado

@@ -15,6 +15,9 @@ class Settings(BaseSettings):
     avaliador: Literal["gemini", "simulado"] = "gemini"
     gemini_api_key: SecretStr = SecretStr("")
     modelo_avaliador: str = "gemini-3.5-flash-lite"
+    langfuse_public_key: str = ""
+    langfuse_secret_key: SecretStr = SecretStr("")
+    langfuse_base_url: str = "http://127.0.0.1:3000"  # nunca a nuvem por engano
     espera_nova_tentativa_ms: int = 2_000
 
 

@@ -10,7 +10,7 @@ import dramatiq
 import redis
 from dramatiq.brokers.redis import RedisBroker
 
-from sentinela import analise, banco
+from sentinela import analise, banco, rastreamento
 from sentinela.avaliadores import Avaliador, criar_avaliador
 from sentinela.config import settings
 
@@ -19,6 +19,14 @@ broker = RedisBroker(
     client=redis.Redis.from_url(settings.redis_url, socket_connect_timeout=2, socket_timeout=5)
 )
 dramatiq.set_broker(broker)
+
+
+class EnviarRastrosAoEncerrar(dramatiq.Middleware):
+    def after_worker_shutdown(self, broker: dramatiq.Broker, worker: dramatiq.Worker) -> None:
+        rastreamento.enviar_pendentes()
+
+
+broker.add_middleware(EnviarRastrosAoEncerrar())
 
 
 class FilaIndisponivel(Exception):

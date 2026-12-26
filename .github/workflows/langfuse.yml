@@ -1,0 +1,37 @@
+# Testa a integração com um Langfuse real. É separado do CI porque leva alguns minutos.
+name: Langfuse real
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - docker-compose.langfuse.yml
+      - src/sentinela/rastreamento.py
+      - tests/test_rastreamento.py
+      - .github/workflows/langfuse.yml
+jobs:
+  integracao:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TEST_DATABASE_URL: postgresql://sentinela:sentinela@127.0.0.1:5443/sentinela
+      TEST_REDIS_URL: redis://127.0.0.1:6383/0
+      TEST_LANGFUSE_URL: http://127.0.0.1:3000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Gerar chaves descartáveis
+        run: |
+          publica="pk-lf-$(openssl rand -hex 16)"; secreta="sk-lf-$(openssl rand -hex 16)"
+          {
+            echo "LANGFUSE_PUBLIC_KEY=$publica"; echo "TEST_LANGFUSE_PUBLIC_KEY=$publica"
+            echo "LANGFUSE_SECRET_KEY=$secreta"; echo "TEST_LANGFUSE_SECRET_KEY=$secreta"
+            echo "LANGFUSE_EMAIL=admin@sentinela.local"; echo "LANGFUSE_SENHA=$(openssl rand -hex 16)"
+          } >> "$GITHUB_ENV"
+      - run: docker compose up -d --wait
+      - run: docker compose -f docker-compose.langfuse.yml up -d
+      - name: Esperar o Langfuse
+        run: timeout 300 sh -c 'until curl -sf http://127.0.0.1:3000/api/public/health; do sleep 3; done'
+      - run: uv sync --locked
+      - run: uv run pytest tests/test_rastreamento.py -v
+      - if: failure()
+        run: docker compose -f docker-compose.langfuse.yml logs --tail 80 web worker

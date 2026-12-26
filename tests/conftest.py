@@ -34,6 +34,8 @@ def pytest_configure() -> None:
     os.environ["DATABASE_URL"] = os.environ.get("TEST_DATABASE_URL") or _postgres_embutido()
     os.environ["AVALIADOR"] = "simulado"
     os.environ["GEMINI_API_KEY"] = ""
+    os.environ["LANGFUSE_PUBLIC_KEY"] = ""
+    os.environ["LANGFUSE_SECRET_KEY"] = ""
     os.environ["ESPERA_NOVA_TENTATIVA_MS"] = "50"
     os.environ["REDIS_URL"] = os.environ.get("TEST_REDIS_URL") or _redis_simulado()
 
