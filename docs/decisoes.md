@@ -94,3 +94,23 @@ separado, em JSON. Isso reduz o risco, mas não o elimina.
 
 **O avaliador simulado compara palavras.** Existe para testar o sistema sem custo. Seus acertos não dizem
 nada sobre a qualidade do Gemini.
+
+## T6. Conjunto rotulado e medição
+
+**20 temas fictícios, com uma afirmação de cada tipo.** Foram criados por IA e estão **sem revisão
+humana**. Depois de revisar, mude `revisao_humana` para `true` em `avaliacao/conjunto.json`.
+
+**Cada pedido leva o trecho certo e dois de outros temas**, para imitar uma busca real.
+
+**Problema = `contradita` ou `sem_apoio`.** Precisão: dos avisos dados, quantos eram problema. Cobertura:
+dos problemas existentes, quantos foram avisados.
+
+**Ponto de comparação:** como dois terços do conjunto são problemas, um detector que acusasse tudo teria
+66,7% de precisão e 100% de cobertura. Os 68% de precisão do avaliador simulado mal superam isso.
+
+**As regras do simulado não foram ajustadas depois de ver os erros.** Ajustar ao próprio conjunto
+melhoraria o número sem melhorar o detector.
+
+**Comparação com o DeepEval em grupo opcional** (`--group comparacao`), porque ele traz dezenas de pacotes
+que o sistema não usa. A telemetria dele fica desligada. A métrica `FaithfulnessMetric` usa
+`penalize_ambiguous_claims=True`; sem isso, uma afirmação sem apoio contaria como correta.

@@ -77,7 +77,8 @@ Porta 8003. PostgreSQL na porta 5443 e Redis na 6383.
 - [x] **T4.** Fila, novas tentativas e proteção contra duplicidade.
 - [ ] **T5.** Análise com avaliador simulado e depois com modelo real. *(código pronto e testado com respostas
   simuladas; falta executar com o Gemini real, que depende da chave)*
-- [ ] **T6.** Conjunto rotulado e medição do detector.
+- [ ] **T6.** Conjunto rotulado e medição do detector. *(conjunto e medição prontos, medidos com o avaliador
+  simulado; falta medir o Gemini e o DeepEval, que dependem da chave, e a revisão humana dos rótulos)*
 - [ ] **T7.** Langfuse e OpenTelemetry.
 - [ ] **T8.** Painel em Streamlit e alerta.
 - [ ] **T9.** Trava no GitHub Actions e README.

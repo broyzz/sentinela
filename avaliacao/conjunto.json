@@ -1,0 +1,206 @@
+{
+  "revisao_humana": false,
+  "aviso": "sem revisão humana: textos fictícios e rótulos criados por IA",
+  "temas": [
+    {
+      "id": "troca-loja",
+      "pergunta": "Posso trocar um produto comprado na loja física?",
+      "trecho": "Produtos comprados na loja física podem ser trocados em até 15 dias corridos, com a etiqueta e a nota fiscal. Peças íntimas não têm troca.",
+      "afirmacoes": {
+        "apoiada": "Quem comprou na loja física tem 15 dias corridos para fazer a troca.",
+        "contradita": "É possível trocar peças íntimas, desde que estejam com a etiqueta.",
+        "sem_apoio": "A troca pode ser feita em qualquer loja da rede."
+      }
+    },
+    {
+      "id": "frete",
+      "pergunta": "Quando o frete é grátis?",
+      "trecho": "O frete é gratuito nas compras acima de R$ 250,00 para as regiões Sul e Sudeste. Nas demais regiões, o valor é calculado pelo CEP.",
+      "afirmacoes": {
+        "apoiada": "Uma compra de R$ 300,00 entregue em Curitiba não paga frete.",
+        "contradita": "O frete é grátis para todo o Brasil nas compras acima de R$ 250,00.",
+        "sem_apoio": "As entregas são feitas também aos sábados."
+      }
+    },
+    {
+      "id": "garantia-notebook",
+      "pergunta": "Qual é a garantia do notebook?",
+      "trecho": "O notebook Atlas 14 tem garantia de 12 meses contra defeitos de fabricação. Danos causados por líquidos e quedas não são cobertos.",
+      "afirmacoes": {
+        "apoiada": "A garantia não cobre um notebook que parou de funcionar depois de uma queda.",
+        "contradita": "O Atlas 14 tem garantia de 24 meses contra defeitos de fabricação.",
+        "sem_apoio": "A bateria do Atlas 14 dura até 10 horas."
+      }
+    },
+    {
+      "id": "ferias",
+      "pergunta": "Como peço férias?",
+      "trecho": "As férias devem ser pedidas no portal de RH com pelo menos 45 dias de antecedência. O pedido precisa da aprovação do gestor direto.",
+      "afirmacoes": {
+        "apoiada": "O gestor direto precisa aprovar o pedido de férias.",
+        "contradita": "As férias podem ser pedidas com 30 dias de antecedência.",
+        "sem_apoio": "As férias podem ser divididas em até três períodos."
+      }
+    },
+    {
+      "id": "reembolso-viagem",
+      "pergunta": "Como funciona o reembolso de viagem?",
+      "trecho": "Despesas de viagem são reembolsadas mediante recibo, enviado em até 10 dias úteis após o retorno. O limite para refeições é de R$ 120,00 por dia.",
+      "afirmacoes": {
+        "apoiada": "O funcionário deve enviar os recibos em até 10 dias úteis depois de voltar.",
+        "contradita": "O reembolso de despesas de viagem dispensa a apresentação de recibo.",
+        "sem_apoio": "O reembolso é depositado junto com o salário do mês seguinte."
+      }
+    },
+    {
+      "id": "senha",
+      "pergunta": "Quais são as regras da senha?",
+      "trecho": "A senha deve ter no mínimo 12 caracteres e expira a cada 180 dias. Após 5 tentativas erradas, a conta fica bloqueada por 30 minutos.",
+      "afirmacoes": {
+        "apoiada": "Uma senha de 8 caracteres não atende à regra.",
+        "contradita": "Depois de 3 tentativas erradas, a conta é bloqueada.",
+        "sem_apoio": "A senha não pode repetir as últimas quatro utilizadas."
+      }
+    },
+    {
+      "id": "assinatura",
+      "pergunta": "Posso cancelar a assinatura?",
+      "trecho": "O plano mensal pode ser cancelado a qualquer momento, sem multa. No plano anual, o cancelamento antes de 12 meses gera multa de 20% sobre o valor restante.",
+      "afirmacoes": {
+        "apoiada": "Cancelar o plano mensal não gera multa.",
+        "contradita": "O plano anual pode ser cancelado antes do fim sem nenhum custo.",
+        "sem_apoio": "O plano anual pode ser pago em até 6 parcelas."
+      }
+    },
+    {
+      "id": "biblioteca",
+      "pergunta": "Quantos livros posso emprestar?",
+      "trecho": "Alunos de graduação podem emprestar até 5 livros por 14 dias. Professores podem emprestar até 10 livros por 30 dias.",
+      "afirmacoes": {
+        "apoiada": "Professores têm um prazo de empréstimo maior que o dos alunos de graduação.",
+        "contradita": "Alunos de graduação podem ficar com os livros por 30 dias.",
+        "sem_apoio": "A biblioteca abre aos domingos."
+      }
+    },
+    {
+      "id": "consulta-medica",
+      "pergunta": "Como remarco uma consulta?",
+      "trecho": "A consulta pode ser remarcada pelo aplicativo até 24 horas antes do horário. Faltas sem aviso geram taxa de R$ 60,00.",
+      "afirmacoes": {
+        "apoiada": "Quem falta à consulta sem avisar paga R$ 60,00.",
+        "contradita": "A remarcação só pode ser feita por telefone.",
+        "sem_apoio": "A clínica atende por videochamada."
+      }
+    },
+    {
+      "id": "estacionamento",
+      "pergunta": "Quanto custa o estacionamento?",
+      "trecho": "O estacionamento custa R$ 12,00 na primeira hora e R$ 4,00 por hora adicional. Clientes com compras acima de R$ 100,00 têm 2 horas grátis.",
+      "afirmacoes": {
+        "apoiada": "Duas horas de estacionamento custam R$ 16,00 para quem não tem desconto.",
+        "contradita": "A primeira hora de estacionamento é gratuita para todos os clientes.",
+        "sem_apoio": "O estacionamento tem vagas para carregar carros elétricos."
+      }
+    },
+    {
+      "id": "academia",
+      "pergunta": "Quais são as regras da academia?",
+      "trecho": "A academia funciona de segunda a sexta, das 6h às 23h, e aos sábados, das 8h às 14h. Menores de 16 anos só entram acompanhados do responsável.",
+      "afirmacoes": {
+        "apoiada": "Um adolescente de 15 anos precisa estar com o responsável para entrar.",
+        "contradita": "A academia fecha às 18h aos sábados.",
+        "sem_apoio": "A academia oferece aulas de natação."
+      }
+    },
+    {
+      "id": "matricula",
+      "pergunta": "Como faço a matrícula no curso?",
+      "trecho": "A matrícula exige documento de identidade, comprovante de residência e histórico escolar. O prazo termina em 28 de fevereiro.",
+      "afirmacoes": {
+        "apoiada": "O histórico escolar está entre os documentos exigidos.",
+        "contradita": "A matrícula pode ser feita até 31 de março.",
+        "sem_apoio": "O curso tem duração de quatro semestres."
+      }
+    },
+    {
+      "id": "api-limites",
+      "pergunta": "Qual é o limite de uso da API?",
+      "trecho": "A API permite 100 requisições por minuto por chave. Ao passar do limite, ela responde com o código 429 e o cliente deve esperar 60 segundos.",
+      "afirmacoes": {
+        "apoiada": "Quem ultrapassa o limite recebe o código 429.",
+        "contradita": "O limite é de 100 requisições por segundo.",
+        "sem_apoio": "O plano corporativo tem um limite maior de requisições."
+      }
+    },
+    {
+      "id": "backup",
+      "pergunta": "Como é feito o backup dos dados?",
+      "trecho": "O backup completo é feito todos os domingos, e o incremental, todas as noites. As cópias ficam guardadas por 90 dias em outra região.",
+      "afirmacoes": {
+        "apoiada": "As cópias de segurança são mantidas por 90 dias.",
+        "contradita": "O backup completo é diário.",
+        "sem_apoio": "Os backups são criptografados com AES-256."
+      }
+    },
+    {
+      "id": "cafeteira",
+      "pergunta": "Como limpo a cafeteira?",
+      "trecho": "Lave o reservatório com água e sabão neutro uma vez por semana. O filtro permanente não pode ir à lava-louças. Faça a descalcificação a cada 3 meses.",
+      "afirmacoes": {
+        "apoiada": "O filtro permanente deve ser mantido fora da lava-louças.",
+        "contradita": "A descalcificação deve ser feita todo mês.",
+        "sem_apoio": "A cafeteira desliga sozinha depois de 40 minutos."
+      }
+    },
+    {
+      "id": "condominio",
+      "pergunta": "Posso fazer obra no apartamento?",
+      "trecho": "Obras são permitidas de segunda a sexta, das 9h às 17h. Reformas que alterem a estrutura exigem laudo de engenheiro e autorização do síndico.",
+      "afirmacoes": {
+        "apoiada": "Uma reforma que mexe na estrutura precisa da autorização do síndico.",
+        "contradita": "Obras são permitidas aos sábados pela manhã.",
+        "sem_apoio": "O morador deve pagar uma caução antes de começar a obra."
+      }
+    },
+    {
+      "id": "seguro-celular",
+      "pergunta": "O que o seguro do celular cobre?",
+      "trecho": "O seguro cobre roubo e quebra acidental de tela. Furto simples não está coberto. A franquia é de 25% do valor do aparelho.",
+      "afirmacoes": {
+        "apoiada": "Em um aparelho de R$ 2.000,00, a franquia é de R$ 500,00.",
+        "contradita": "O seguro cobre furto simples do aparelho.",
+        "sem_apoio": "O aparelho substituto é entregue em até 5 dias úteis."
+      }
+    },
+    {
+      "id": "museu",
+      "pergunta": "Quanto custa entrar no museu?",
+      "trecho": "O ingresso custa R$ 30,00, com meia-entrada para estudantes. Às quartas-feiras a entrada é gratuita. O museu fecha às segundas.",
+      "afirmacoes": {
+        "apoiada": "Estudantes pagam R$ 15,00.",
+        "contradita": "A entrada é gratuita às terças-feiras.",
+        "sem_apoio": "É permitido fotografar as obras sem flash."
+      }
+    },
+    {
+      "id": "trabalho-remoto",
+      "pergunta": "Posso trabalhar de casa?",
+      "trecho": "O regime é híbrido, com presença no escritório às terças e quintas. A empresa paga R$ 150,00 por mês de ajuda de custo para internet.",
+      "afirmacoes": {
+        "apoiada": "O funcionário deve ir ao escritório duas vezes por semana.",
+        "contradita": "A empresa não oferece ajuda de custo para internet.",
+        "sem_apoio": "A empresa fornece uma cadeira ergonômica para o trabalho em casa."
+      }
+    },
+    {
+      "id": "agua",
+      "pergunta": "Quando a conta de água vence?",
+      "trecho": "A conta de água vence no dia 10 de cada mês. O atraso gera multa de 2% e juros de 1% ao mês. O corte ocorre após 60 dias de atraso, com aviso prévio.",
+      "afirmacoes": {
+        "apoiada": "O fornecimento só é cortado depois de um aviso.",
+        "contradita": "O corte da água acontece após 30 dias de atraso.",
+        "sem_apoio": "A segunda via da conta pode ser emitida pelo aplicativo."
+      }
+    }
+  ]
+}

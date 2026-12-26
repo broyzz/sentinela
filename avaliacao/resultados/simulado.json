@@ -1,0 +1,215 @@
+{
+  "data": "2026-12-26T17:19:03Z",
+  "avaliador": "simulado",
+  "versao_prompt": "regras-v1",
+  "revisao_humana": false,
+  "total": 60,
+  "precisao": 0.68,
+  "cobertura": 0.85,
+  "acerto_por_tipo": 0.5,
+  "matriz": {
+    "apoiada": {
+      "apoiada": 4,
+      "contradita": 3,
+      "sem_apoio": 13,
+      "nenhuma": 0
+    },
+    "contradita": {
+      "apoiada": 6,
+      "contradita": 7,
+      "sem_apoio": 7,
+      "nenhuma": 0
+    },
+    "sem_apoio": {
+      "apoiada": 0,
+      "contradita": 1,
+      "sem_apoio": 19,
+      "nenhuma": 0
+    }
+  },
+  "tempo_medio_ms": 0,
+  "custo_medio_usd": 0.0,
+  "custo_total_usd": 0.0,
+  "erros": [
+    {
+      "tema": "troca-loja",
+      "afirmacao": "Quem comprou na loja física tem 15 dias corridos para fazer a troca.",
+      "rotulo": "apoiada",
+      "previsto": "contradita"
+    },
+    {
+      "tema": "troca-loja",
+      "afirmacao": "É possível trocar peças íntimas, desde que estejam com a etiqueta.",
+      "rotulo": "contradita",
+      "previsto": "sem_apoio"
+    },
+    {
+      "tema": "frete",
+      "afirmacao": "Uma compra de R$ 300,00 entregue em Curitiba não paga frete.",
+      "rotulo": "apoiada",
+      "previsto": "sem_apoio"
+    },
+    {
+      "tema": "frete",
+      "afirmacao": "O frete é grátis para todo o Brasil nas compras acima de R$ 250,00.",
+      "rotulo": "contradita",
+      "previsto": "sem_apoio"
+    },
+    {
+      "tema": "garantia-notebook",
+      "afirmacao": "A garantia não cobre um notebook que parou de funcionar depois de uma queda.",
+      "rotulo": "apoiada",
+      "previsto": "sem_apoio"
+    },
+    {
+      "tema": "reembolso-viagem",
+      "afirmacao": "O funcionário deve enviar os recibos em até 10 dias úteis depois de voltar.",
+      "rotulo": "apoiada",
+      "previsto": "sem_apoio"
+    },
+    {
+      "tema": "reembolso-viagem",
+      "afirmacao": "O reembolso de despesas de viagem dispensa a apresentação de recibo.",
+      "rotulo": "contradita",
+      "previsto": "sem_apoio"
+    },
+    {
+      "tema": "senha",
+      "afirmacao": "Uma senha de 8 caracteres não atende à regra.",
+      "rotulo": "apoiada",
+      "previsto": "sem_apoio"
+    },
+    {
+      "tema": "assinatura",
+      "afirmacao": "O plano anual pode ser cancelado antes do fim sem nenhum custo.",
+      "rotulo": "contradita",
+      "previsto": "apoiada"
+    },
+    {
+      "tema": "assinatura",
+      "afirmacao": "O plano anual pode ser pago em até 6 parcelas.",
+      "rotulo": "sem_apoio",
+      "previsto": "contradita"
+    },
+    {
+      "tema": "biblioteca",
+      "afirmacao": "Professores têm um prazo de empréstimo maior que o dos alunos de graduação.",
+      "rotulo": "apoiada",
+      "previsto": "sem_apoio"
+    },
+    {
+      "tema": "biblioteca",
+      "afirmacao": "Alunos de graduação podem ficar com os livros por 30 dias.",
+      "rotulo": "contradita",
+      "previsto": "apoiada"
+    },
+    {
+      "tema": "consulta-medica",
+      "afirmacao": "Quem falta à consulta sem avisar paga R$ 60,00.",
+      "rotulo": "apoiada",
+      "previsto": "sem_apoio"
+    },
+    {
+      "tema": "consulta-medica",
+      "afirmacao": "A remarcação só pode ser feita por telefone.",
+      "rotulo": "contradita",
+      "previsto": "sem_apoio"
+    },
+    {
+      "tema": "estacionamento",
+      "afirmacao": "Duas horas de estacionamento custam R$ 16,00 para quem não tem desconto.",
+      "rotulo": "apoiada",
+      "previsto": "sem_apoio"
+    },
+    {
+      "tema": "estacionamento",
+      "afirmacao": "A primeira hora de estacionamento é gratuita para todos os clientes.",
+      "rotulo": "contradita",
+      "previsto": "apoiada"
+    },
+    {
+      "tema": "academia",
+      "afirmacao": "Um adolescente de 15 anos precisa estar com o responsável para entrar.",
+      "rotulo": "apoiada",
+      "previsto": "sem_apoio"
+    },
+    {
+      "tema": "matricula",
+      "afirmacao": "A matrícula pode ser feita até 31 de março.",
+      "rotulo": "contradita",
+      "previsto": "sem_apoio"
+    },
+    {
+      "tema": "api-limites",
+      "afirmacao": "Quem ultrapassa o limite recebe o código 429.",
+      "rotulo": "apoiada",
+      "previsto": "sem_apoio"
+    },
+    {
+      "tema": "api-limites",
+      "afirmacao": "O limite é de 100 requisições por segundo.",
+      "rotulo": "contradita",
+      "previsto": "apoiada"
+    },
+    {
+      "tema": "backup",
+      "afirmacao": "As cópias de segurança são mantidas por 90 dias.",
+      "rotulo": "apoiada",
+      "previsto": "sem_apoio"
+    },
+    {
+      "tema": "backup",
+      "afirmacao": "O backup completo é diário.",
+      "rotulo": "contradita",
+      "previsto": "apoiada"
+    },
+    {
+      "tema": "cafeteira",
+      "afirmacao": "O filtro permanente deve ser mantido fora da lava-louças.",
+      "rotulo": "apoiada",
+      "previsto": "sem_apoio"
+    },
+    {
+      "tema": "cafeteira",
+      "afirmacao": "A descalcificação deve ser feita todo mês.",
+      "rotulo": "contradita",
+      "previsto": "sem_apoio"
+    },
+    {
+      "tema": "condominio",
+      "afirmacao": "Obras são permitidas aos sábados pela manhã.",
+      "rotulo": "contradita",
+      "previsto": "sem_apoio"
+    },
+    {
+      "tema": "seguro-celular",
+      "afirmacao": "Em um aparelho de R$ 2.000,00, a franquia é de R$ 500,00.",
+      "rotulo": "apoiada",
+      "previsto": "contradita"
+    },
+    {
+      "tema": "museu",
+      "afirmacao": "Estudantes pagam R$ 15,00.",
+      "rotulo": "apoiada",
+      "previsto": "contradita"
+    },
+    {
+      "tema": "museu",
+      "afirmacao": "A entrada é gratuita às terças-feiras.",
+      "rotulo": "contradita",
+      "previsto": "apoiada"
+    },
+    {
+      "tema": "trabalho-remoto",
+      "afirmacao": "O funcionário deve ir ao escritório duas vezes por semana.",
+      "rotulo": "apoiada",
+      "previsto": "sem_apoio"
+    },
+    {
+      "tema": "agua",
+      "afirmacao": "O fornecimento só é cortado depois de um aviso.",
+      "rotulo": "apoiada",
+      "previsto": "sem_apoio"
+    }
+  ]
+}
