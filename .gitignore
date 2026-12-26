@@ -8,3 +8,6 @@ __pycache__/
 .coverage
 dist/
 logs/
+.deepeval/
+.dados-locais/
+avaliacao/resultados/parcial-*.jsonl

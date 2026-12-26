@@ -3,27 +3,34 @@
 uv run python -m sentinela.medicao --avaliador simulado
 uv run python -m sentinela.medicao --avaliador gemini --salvar
 uv run python -m sentinela.medicao --avaliador simulado --conferir  (trava do GitHub Actions)
+
+Uma medição interrompida, por exemplo pelo limite diário do nível gratuito, continua de onde parou
+quando o mesmo comando é repetido.
 """
 
 import argparse
+import hashlib
 import json
+import re
 import sys
 import time
 from datetime import UTC, datetime
 from pathlib import Path
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
 from sentinela.analise import aplicar_regras
-from sentinela.avaliadores import Avaliador, criar_avaliador
+from sentinela.avaliadores import Avaliador, ConfiguracaoIncompleta, criar_avaliador
+from sentinela.avaliadores.gemini import VERSAO_PROMPT
 from sentinela.config import settings
 from sentinela.formatos import Classificacao, PedidoVerificacao, ResultadoAnalise, Trecho
 
 PASTA = Path("avaliacao")
 TRECHOS_POR_CASO = 3  # o trecho certo e dois de outros temas, como em uma busca real
 TOLERANCIA = 0.05  # queda aceita em cada métrica: cerca de 2 das 40 afirmações com problema
-TENTATIVAS = 3
-ESPERA_ENTRE_TENTATIVAS_S = 15
+PAUSA_GEMINI_S = 6.0  # cerca de 10 chamadas por minuto, para caber no nível gratuito
+ESPERAS_S = (15, 30, 60, 60)  # antes de cada nova tentativa, se o erro não sugerir um tempo
+ERROS_PERMANENTES = {400, 401, 403, 404}  # chave ou modelo inválido: não adianta repetir
 
 
 class Tema(BaseModel):
@@ -49,6 +56,18 @@ class Previsao(BaseModel):
     afirmacao: str
     rotulo: Classificacao
     previsto: Classificacao | None  # None quando o avaliador não encontrou nenhuma afirmação
+
+
+class RespostaGuardada(BaseModel):
+    """Uma linha do arquivo de progresso: a resposta do avaliador, antes das regras."""
+
+    pedido: str
+    tempo_s: float
+    resultado: ResultadoAnalise
+
+
+class MedicaoInterrompida(Exception):
+    pass
 
 
 class Medicao(BaseModel):
@@ -112,27 +131,91 @@ def _dividir(parte: int, total: int) -> float:
     return round(parte / total, 4) if total else 0.0
 
 
-def _avaliar_com_repeticao(avaliador: Avaliador, pedido: PedidoVerificacao) -> ResultadoAnalise:
-    for tentativa in range(1, TENTATIVAS + 1):
+def _codigo_http(erro: Exception) -> int | None:
+    # A Interactions API usa `status_code`; o `generateContent`, usado pelo DeepEval, usa `code`.
+    codigo = getattr(erro, "status_code", None) or getattr(erro, "code", None)
+    return codigo if isinstance(codigo, int) else None
+
+
+def _espera_sugerida(erro: Exception) -> float | None:
+    """O Google informa quando tentar de novo: "retryDelay": "37s" ou "retry in 37.2s"."""
+    achado = re.search(r"retry(?:Delay\W+| in )(\d+(?:\.\d+)?)s", str(erro), re.IGNORECASE)
+    return float(achado[1]) + 1 if achado else None
+
+
+def _avaliar_com_repeticao(
+    avaliador: Avaliador, pedido: PedidoVerificacao
+) -> tuple[ResultadoAnalise, float]:
+    """Devolve o resultado e o tempo da chamada que deu certo, sem contar as esperas."""
+    for espera in (*ESPERAS_S, None):
+        inicio = time.perf_counter()
         try:
-            return avaliador.avaliar(pedido)
+            return avaliador.avaliar(pedido), time.perf_counter() - inicio
         except Exception as erro:
-            if tentativa == TENTATIVAS:
-                raise
-            print(f"  falhou ({erro}); nova tentativa em {ESPERA_ENTRE_TENTATIVAS_S} s")
-            time.sleep(ESPERA_ENTRE_TENTATIVAS_S)
+            codigo = _codigo_http(erro)
+            if codigo == 429 and re.search(r"per_?\s?day", str(erro), re.IGNORECASE):
+                raise MedicaoInterrompida(
+                    "O limite diário do Gemini acabou. Ele é renovado à meia-noite do horário do "
+                    f"Pacífico (EUA).\n{erro}"
+                ) from erro
+            if espera is None or codigo in ERROS_PERMANENTES:
+                raise MedicaoInterrompida(f"{type(erro).__name__}: {erro}") from erro
+            segundos = _espera_sugerida(erro) or espera
+            print(f"  falhou ({str(erro)[:200]}); nova tentativa em {segundos:.0f} s", flush=True)
+            time.sleep(segundos)
     raise AssertionError("inalcançável")
 
 
-def medir(avaliador: Avaliador, conjunto: Conjunto, pausa_s: float = 0) -> Medicao:
-    """Precisão e cobertura consideram problema tudo o que for `contradita` ou `sem_apoio`."""
+def _identificar(pedido: PedidoVerificacao) -> str:
+    return hashlib.sha256(pedido.model_dump_json().encode()).hexdigest()
+
+
+def _ler_progresso(progresso: Path) -> dict[str, RespostaGuardada]:
+    guardadas = {}
+    if progresso.exists():
+        for linha in progresso.read_text(encoding="utf-8").splitlines():
+            try:
+                guardada = RespostaGuardada.model_validate_json(linha)
+            except ValidationError:
+                continue  # linha cortada por uma interrupção: a chamada será refeita
+            guardadas[guardada.pedido] = guardada
+    return guardadas
+
+
+def caminho_do_progresso(modelo: str, versao_prompt: str) -> Path:
+    # O nome inclui a versão do prompt, para nunca misturar respostas de prompts diferentes.
+    return PASTA / "resultados" / f"parcial-{modelo}-{versao_prompt}.jsonl"
+
+
+def medir(
+    avaliador: Avaliador, conjunto: Conjunto, pausa_s: float = 0, progresso: Path | None = None
+) -> Medicao:
+    """Precisão e cobertura consideram problema tudo o que for `contradita` ou `sem_apoio`.
+
+    Com `progresso`, cada resposta é gravada na hora e não é pedida de novo se a medição parar.
+    """
     previsoes: list[Previsao] = []
     resultados: list[ResultadoAnalise] = []
     tempos: list[float] = []
-    for caso in montar_casos(conjunto):
-        inicio = time.perf_counter()
-        resultado = _avaliar_com_repeticao(avaliador, caso.pedido)
-        tempos.append(time.perf_counter() - inicio)
+    guardadas = _ler_progresso(progresso) if progresso else {}
+    casos = montar_casos(conjunto)
+    chamou = False
+    for numero, caso in enumerate(casos, start=1):
+        id = _identificar(caso.pedido)
+        guardada = guardadas.get(id)
+        if guardada is None:
+            if chamou:
+                time.sleep(pausa_s)
+            chamou = True
+            resultado, tempo = _avaliar_com_repeticao(avaliador, caso.pedido)
+            guardada = RespostaGuardada(pedido=id, tempo_s=tempo, resultado=resultado)
+            if progresso:
+                with progresso.open("a", encoding="utf-8", newline="\n") as arquivo:
+                    # A quebra vem antes para isolar uma linha cortada por uma interrupção.
+                    arquivo.write("\n" + guardada.model_dump_json())
+                print(f"  {numero} de {len(casos)}", flush=True)
+        resultado = guardada.resultado
+        tempos.append(guardada.tempo_s)
         aplicar_regras(caso.pedido, resultado)
         resultados.append(resultado)
         previsoes.append(
@@ -143,7 +226,6 @@ def medir(avaliador: Avaliador, conjunto: Conjunto, pausa_s: float = 0) -> Medic
                 previsto=resumir(resultado),
             )
         )
-        time.sleep(pausa_s)
 
     avisados = [p for p in previsoes if _tem_problema(p.previsto)]
     problemas = [p for p in previsoes if _tem_problema(p.rotulo)]
@@ -183,7 +265,10 @@ def caminho_do_resultado(avaliador: str) -> Path:
 def salvar(medicao: Medicao) -> Path:
     caminho = caminho_do_resultado(medicao.avaliador)
     conteudo = json.dumps(medicao.model_dump(mode="json"), ensure_ascii=False, indent=2)
-    caminho.write_text(conteudo + "\n", encoding="utf-8", newline="\n")
+    # Grava ao lado e troca no fim: uma interrupção não deixa o resultado publicado pela metade.
+    temporario = caminho.with_suffix(".tmp")
+    temporario.write_text(conteudo + "\n", encoding="utf-8", newline="\n")
+    temporario.replace(caminho)
     return caminho
 
 
@@ -227,23 +312,79 @@ def imprimir(medicao: Medicao) -> None:
         print(f"  [{erro.rotulo.value} -> {previsto}] {erro.tema}: {erro.afirmacao}")
 
 
+def linha_do_readme(medicao: Medicao) -> str:
+    """A linha pronta para a tabela de resultados do README."""
+
+    def porcentagem(valor: float) -> str:
+        return f"{valor:.1%}".replace(".", ",")
+
+    # O DeepEval não separa `contradita` de `sem_apoio`, então o acerto por tipo não se aplica.
+    por_tipo = medicao.acerto_por_tipo if not medicao.avaliador.startswith("deepeval-") else None
+    custo = medicao.custo_medio_usd
+    colunas = [
+        f"`{medicao.avaliador}`",
+        f"{medicao.data:%Y-%m-%d}",
+        porcentagem(medicao.precisao),
+        porcentagem(medicao.cobertura),
+        "—" if por_tipo is None else porcentagem(por_tipo),
+        f"{medicao.tempo_medio_ms} ms",
+        "—" if custo is None else f"US$ {custo:.5f}".replace(".", ","),
+    ]
+    return f"| {' | '.join(colunas)} |"
+
+
+def medir_modelo_real(
+    avaliador: Avaliador, modelo: str, versao_prompt: str, pausa_s: float, gravar: bool
+) -> Medicao | None:
+    """Mede com um modelo pago ou limitado, guardando cada resposta. Devolve None se parar."""
+    progresso = caminho_do_progresso(modelo, versao_prompt)
+    try:
+        medicao = medir(avaliador, carregar_conjunto(), pausa_s, progresso)
+    except MedicaoInterrompida as erro:
+        print(f"\nMEDIÇÃO INTERROMPIDA, nenhum resultado foi publicado. {erro}")
+        print(f"{len(_ler_progresso(progresso))} respostas guardadas em {progresso}.")
+        print("Repita o mesmo comando para continuar de onde parou.")
+        return None
+    imprimir(medicao)
+    if gravar:
+        print(f"\nResultado gravado em {salvar(medicao)}")
+        print(f"Linha para a tabela do README:\n{linha_do_readme(medicao)}")
+    progresso.unlink(missing_ok=True)
+    return medicao
+
+
 def main() -> int:
     argumentos = argparse.ArgumentParser(description="Mede o detector com o conjunto rotulado")
     argumentos.add_argument("--avaliador", choices=["simulado", "gemini"], default="simulado")
-    argumentos.add_argument("--pausa", type=float, default=0, help="segundos entre as chamadas")
+    argumentos.add_argument(
+        "--pausa",
+        type=float,
+        help=f"segundos entre as chamadas (padrão: {PAUSA_GEMINI_S:.0f} com o Gemini)",
+    )
     acao = argumentos.add_mutually_exclusive_group()
     acao.add_argument("--salvar", action="store_true", help="grava como referência")
     acao.add_argument("--conferir", action="store_true", help="falha se piorar além da tolerância")
     opcoes = argumentos.parse_args()
 
-    avaliador = criar_avaliador(settings.model_copy(update={"avaliador": opcoes.avaliador}))
-    medicao = medir(avaliador, carregar_conjunto(), opcoes.pausa)
-    imprimir(medicao)
-    if opcoes.salvar:
-        print(f"\nResultado gravado em {salvar(medicao)}")
-    if opcoes.conferir:
-        return conferir(medicao)
-    return 0
+    try:
+        avaliador = criar_avaliador(settings.model_copy(update={"avaliador": opcoes.avaliador}))
+    except ConfiguracaoIncompleta as erro:
+        print(erro)
+        return 1
+
+    if opcoes.avaliador == "gemini":
+        pausa = PAUSA_GEMINI_S if opcoes.pausa is None else opcoes.pausa
+        medida = medir_modelo_real(
+            avaliador, settings.modelo_avaliador, VERSAO_PROMPT, pausa, opcoes.salvar
+        )
+        if medida is None:
+            return 1
+    else:
+        medida = medir(avaliador, carregar_conjunto(), opcoes.pausa or 0)
+        imprimir(medida)
+        if opcoes.salvar:
+            print(f"\nResultado gravado em {salvar(medida)}")
+    return conferir(medida) if opcoes.conferir else 0
 
 
 if __name__ == "__main__":

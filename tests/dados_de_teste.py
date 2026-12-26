@@ -32,3 +32,18 @@ def resultado(*classificacoes: Classificacao) -> ResultadoAnalise:
         tokens_saida=20,
         custo_usd=0.001,
     )
+
+
+def interacao(texto: str, situacao: str = "completed") -> dict[str, Any]:
+    """Resposta da Interactions API do Gemini."""
+    return {
+        "id": "x",
+        "status": situacao,
+        "model": "gemini-3.5-flash-lite",
+        "steps": [{"type": "model_output", "content": [{"type": "text", "text": texto}]}],
+        "usage": {
+            "total_input_tokens": 1000,
+            "total_output_tokens": 150,
+            "total_thought_tokens": 50,
+        },
+    }

@@ -3,7 +3,7 @@ from typing import Any
 
 import httpx
 import pytest
-from dados_de_teste import pedido_validado
+from dados_de_teste import interacao, pedido_validado
 
 from sentinela import analise, banco
 from sentinela.avaliadores import ConfiguracaoIncompleta, criar_avaliador
@@ -90,20 +90,6 @@ def gemini_simulado(
 
     cliente = httpx.Client(transport=httpx.MockTransport(responder))
     return AvaliadorGemini("chave-de-teste", "gemini-3.5-flash-lite", cliente), recebidos
-
-
-def interacao(texto: str, situacao: str = "completed") -> dict[str, Any]:
-    return {
-        "id": "x",
-        "status": situacao,
-        "model": "gemini-3.5-flash-lite",
-        "steps": [{"type": "model_output", "content": [{"type": "text", "text": texto}]}],
-        "usage": {
-            "total_input_tokens": 1000,
-            "total_output_tokens": 150,
-            "total_thought_tokens": 50,
-        },
-    }
 
 
 def test_gemini_le_afirmacoes_uso_e_custo() -> None:

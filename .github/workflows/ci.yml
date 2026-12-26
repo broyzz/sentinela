@@ -16,5 +16,7 @@ jobs:
       - run: uv run ruff format --check .
       - run: uv run mypy
       - run: uv run pytest
+      - name: Testes da comparação com o DeepEval
+        run: uv run --locked --group comparacao pytest avaliacao
       - name: Trava de qualidade do detector
         run: uv run python -m sentinela.medicao --avaliador simulado --conferir
