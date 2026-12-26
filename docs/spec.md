@@ -81,7 +81,7 @@ Porta 8003. PostgreSQL na porta 5443 e Redis na 6383.
   simulado; falta medir o Gemini e o DeepEval, que dependem da chave, e a revisão humana dos rótulos)*
 - [x] **T7.** Langfuse e OpenTelemetry.
 - [x] **T8.** Painel em Streamlit e alerta.
-- [ ] **T9.** Trava no GitHub Actions e README.
+- [x] **T9.** Trava no GitHub Actions e README.
 
 ## Decisões tomadas
 - O Langfuse roda localmente e é opcional: o sistema funciona sem ele.

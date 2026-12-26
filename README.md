@@ -1,16 +1,144 @@
-# sentinela
+# Sentinela
 
-Detecção e registro de alucinações em respostas de IA
+Confere se cada afirmação de uma resposta de IA tem apoio nas fontes, registra o resultado e mostra a
+evolução da taxa de alucinação.
 
-Em desenvolvimento. O plano está em [docs/spec.md](docs/spec.md).
+## O problema
+
+Empresas colocam IA em produção e só descobrem respostas inventadas quando o cliente reclama. O Sentinela
+recebe a pergunta, a resposta e os trechos usados como fonte. Em segundo plano, separa a resposta em
+afirmações e classifica cada uma:
+
+| Classificação | Significado | Exemplo, com a fonte "prazo de 7 dias" |
+|---|---|---|
+| `apoiada` | A fonte diz o mesmo | "O prazo é de uma semana" |
+| `contradita` | A fonte diz algo incompatível | "O prazo é de 30 dias" |
+| `sem_apoio` | A fonte não trata do assunto | "O frete é grátis" |
+
+## Situação
+
+| Parte | Como foi verificada |
+|---|---|
+| API, fila, banco, painel e alerta | Executados de verdade, com o avaliador simulado |
+| PostgreSQL e Redis do `docker-compose.yml` | Testados no GitHub Actions, com os serviços reais |
+| Langfuse | Testado no GitHub Actions contra um Langfuse real, com leitura das etapas e da nota |
+| Avaliador com Gemini | **Só com respostas HTTP simuladas.** Falta executar com uma chave real |
+| Comparação com o DeepEval | **Só com um modelo falso.** Falta executar com uma chave real |
 
 ## Como rodar
 
+Requisitos: [uv](https://docs.astral.sh/uv/) e Docker. O passo a passo, com exemplos e resultados
+esperados, está em [docs/como-testar.md](docs/como-testar.md).
+
 ```powershell
 uv sync
-Copy-Item .env.example .env
+Copy-Item .env.example .env          # preencha GEMINI_API_KEY ou use AVALIADOR=simulado
+docker compose up -d --wait
+```
+
+Depois, um terminal para cada processo:
+
+```powershell
 uv run fastapi dev src/sentinela/main.py --port 8003
 ```
+
+```powershell
+uv run dramatiq sentinela.fila --processes 1 --threads 4
+```
+
+```powershell
+uv run streamlit run src/sentinela/painel.py
+```
+
+A documentação interativa da API fica em http://127.0.0.1:8003/docs.
+
+## Arquitetura
+
+```mermaid
+flowchart LR
+    cliente[Sistema com IA] -->|POST /verificacoes| api[API FastAPI]
+    api -->|1. grava como pendente| pg[(PostgreSQL)]
+    api -->|2. põe na fila| redis[(Redis)]
+    redis --> trabalhador[Trabalhador Dramatiq]
+    trabalhador -->|separa e classifica| modelo[Gemini ou simulado]
+    trabalhador -->|grava o resultado| pg
+    trabalhador -.->|etapas e nota, opcional| langfuse[Langfuse]
+    trabalhador -->|taxa acima do limite| log[Aviso no log]
+    pg --> painel[Painel Streamlit]
+    cliente -->|GET /verificacoes/id| api
+```
+
+1. A API valida o pedido, oculta CPF e e-mail, grava e responde 202 na hora.
+2. O trabalhador chama o avaliador. Se falhar, tenta de novo, até 3 vezes.
+3. Regras fixas corrigem o modelo: apoio ou contradição sem um trecho existente vira `sem_apoio`.
+4. O resultado é gravado uma única vez, com modelo, versão do prompt, tempo e custo.
+
+## Decisões principais
+
+- **Duplicidade resolvida no banco**, com restrição de unicidade por origem e `id_externo`. Vale mesmo com
+  pedidos simultâneos.
+- **Dramatiq como fila**: novas tentativas prontas e funciona no Windows.
+- **Dados pessoais ocultos na entrada**, antes de qualquer gravação ou envio.
+- **Texto analisado separado das instruções**, para reduzir o risco de ele comandar o avaliador.
+- **Langfuse opcional e local.** Fora do ar, a análise continua.
+
+Os motivos e as alternativas descartadas estão em [docs/decisoes.md](docs/decisoes.md).
+
+## Resultados
+
+Conjunto com 60 afirmações fictícias, 20 de cada tipo, criadas por IA e **sem revisão humana**
+([avaliacao/conjunto.json](avaliacao/conjunto.json)). "Problema" é tudo o que for `contradita` ou
+`sem_apoio`.
+
+| Avaliador | Data | Precisão | Cobertura | Acerto por tipo | Tempo médio | Custo médio |
+|---|---|---|---|---|---|---|
+| Simulado (`regras-v1`) | 2026-12-26 | 68,0% | 85,0% | 50,0% | menos de 1 ms | US$ 0 |
+| Gemini (`gemini-3.5-flash-lite`) | ainda não medido | — | — | — | — | — |
+| DeepEval com Gemini | ainda não medido | — | — | — | — | — |
+| *Meta da spec* | | *80%* | *80%* | | | |
+
+O avaliador simulado compara palavras e **não atinge a meta de precisão**. Acusar tudo como problema já
+daria 66,7% de precisão neste conjunto. Ele existe para testar o sistema sem custo, não para uso real.
+
+Para medir o Gemini e gravar o resultado:
+
+```powershell
+uv run python -m sentinela.medicao --avaliador gemini --salvar
+```
+
+## Limitações
+
+- O avaliador também erra. A taxa serve para acompanhar tendências, não como prova sobre um caso.
+- A conferência usa só os trechos recebidos. Se a fonte estiver errada, a resposta errada sai `apoiada`.
+- O conjunto de medição é pequeno, fictício e sem revisão humana.
+- Dois CPFs diferentes viram o mesmo `[CPF]`, então uma troca entre eles não é percebida. Nomes, telefones
+  e endereços não são ocultos.
+- Um texto malicioso ainda pode influenciar o avaliador. A separação reduz o risco, mas não o elimina.
+- No nível gratuito do Gemini, o Google pode usar os dados enviados. Com dados de clientes, use o pago.
+- A API não tem login e deve ficar em rede local.
+- Se a API cair no instante entre gravar e enfileirar, o registro fica `pendente`.
+
+## Conceitos e onde aparecem
+
+| Conceito | Arquivo |
+|---|---|
+| Validação de entrada e limites | [formatos.py](src/sentinela/formatos.py) |
+| Ocultação de dados pessoais | [privacidade.py](src/sentinela/privacidade.py) |
+| API assíncrona do ponto de vista do cliente (202 + consulta) | [main.py](src/sentinela/main.py) |
+| Fila, novas tentativas e espera crescente | [fila.py](src/sentinela/fila.py) |
+| Idempotência e gravação única | [banco.py](src/sentinela/banco.py), [esquema.sql](src/sentinela/esquema.sql) |
+| Orquestração da análise e regras após o modelo | [analise.py](src/sentinela/analise.py) |
+| LLM como avaliador, saída estruturada e custo | [gemini.py](src/sentinela/avaliadores/gemini.py) |
+| Proteção contra instruções no texto | [gemini.py](src/sentinela/avaliadores/gemini.py) |
+| Avaliador trocável por configuração | [avaliadores/\_\_init\_\_.py](src/sentinela/avaliadores/__init__.py) |
+| Avaliador simulado para testes | [simulado.py](src/sentinela/avaliadores/simulado.py) |
+| Conjunto rotulado, precisão e cobertura | [medicao.py](src/sentinela/medicao.py), [conjunto.json](avaliacao/conjunto.json) |
+| Comparação com biblioteca de mercado | [comparar_deepeval.py](avaliacao/comparar_deepeval.py) |
+| Rastreamento com Langfuse e OpenTelemetry | [rastreamento.py](src/sentinela/rastreamento.py) |
+| Indicadores e alerta | [indicadores.py](src/sentinela/indicadores.py) |
+| Painel | [painel.py](src/sentinela/painel.py) |
+| Trava de qualidade no CI | [ci.yml](.github/workflows/ci.yml), [detector.yml](.github/workflows/detector.yml) |
+| Testes de integração com serviços reais | [conftest.py](tests/conftest.py), [langfuse.yml](.github/workflows/langfuse.yml) |
 
 ## Qualidade
 
@@ -19,3 +147,6 @@ uv run pytest
 uv run ruff check .
 uv run mypy
 ```
+
+Os testes não precisam de Docker nem de chave: usam um PostgreSQL embutido, um Redis simulado e o avaliador
+simulado.

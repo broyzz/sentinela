@@ -1,0 +1,9 @@
+{
+  "id_externo": "exemplo-sem-trechos",
+  "origem": "teste-manual",
+  "modelo": "modelo-de-teste",
+  "versao_prompt": "v1",
+  "pergunta": "Qual é o horário da loja?",
+  "resposta": "A loja abre às 9h. Aos domingos, ela não abre.",
+  "trechos": []
+}

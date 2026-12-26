@@ -146,3 +146,17 @@ de um jeito.
 **Alerta calculado ao fim de cada análise**, por modelo e versão do prompt, nas últimas 24 horas. Exige ao
 menos 10 afirmações, para um único erro não disparar o aviso. Enquanto a taxa seguir alta, o aviso se
 repete a cada análise. Alternativa descartada: um agendador separado, que seria mais um processo.
+
+## T9. Trava de qualidade
+
+**Em cada push, a trava mede o avaliador simulado** e compara com `avaliacao/resultados/simulado.json`. É
+grátis e não varia. Ela protege as regras, a medição e o conjunto, mas **não** percebe uma piora no prompt
+do Gemini.
+
+**Para o Gemini, há dois complementos:**
+- Um teste falha se o prompt mudar e o resultado publicado for de outra versão. Isso obriga a medir de novo.
+- O fluxo `detector.yml` mede com o modelo real quando o código do detector muda. Ele depende do segredo
+  `GEMINI_API_KEY` e, sem ele, só avisa que não mediu.
+
+**Tolerância de 5 pontos.** O conjunto é pequeno e o modelo real varia entre execuções. Uma margem menor
+reprovaria mudanças boas por acaso.

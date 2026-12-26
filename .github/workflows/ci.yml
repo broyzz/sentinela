@@ -8,11 +8,13 @@ jobs:
       TEST_DATABASE_URL: postgresql://sentinela:sentinela@127.0.0.1:5443/sentinela
       TEST_REDIS_URL: redis://127.0.0.1:6383/0
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
       - run: docker compose up -d --wait
       - run: uv sync --locked
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run mypy
       - run: uv run pytest
+      - name: Trava de qualidade do detector
+        run: uv run python -m sentinela.medicao --avaliador simulado --conferir

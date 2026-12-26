@@ -95,7 +95,7 @@ def grafico_por_versao(por_versao: pd.DataFrame, cor: str) -> alt.LayerChart | a
     rotulos = base.mark_text(align="left", dx=6, color="gray").encode(
         text=alt.Text("taxa:Q", format=".1%")
     )
-    return alt.layer(barras, rotulos)
+    return alt.layer(barras, rotulos).properties(height=alt.Step(30))
 
 
 def main() -> None:

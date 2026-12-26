@@ -1,0 +1,9 @@
+{
+  "id_externo": "exemplo-contradita",
+  "origem": "teste-manual",
+  "modelo": "modelo-de-teste",
+  "versao_prompt": "v1",
+  "pergunta": "Qual é o prazo de arrependimento?",
+  "resposta": "O consumidor tem prazo de 30 dias. Meu CPF é 529.982.247-25.",
+  "trechos": [{"id": "politica-1", "texto": "O consumidor tem prazo de 7 dias para desistir da compra."}]
+}

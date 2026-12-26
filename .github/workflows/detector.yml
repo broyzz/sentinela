@@ -1,0 +1,32 @@
+# Mede o detector com o Gemini real quando o código dele muda. São 60 chamadas ao modelo.
+# Só roda se o segredo GEMINI_API_KEY existir e se já houver um resultado de referência.
+name: Detector com Gemini
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - src/sentinela/avaliadores/**
+      - src/sentinela/analise.py
+      - src/sentinela/medicao.py
+      - avaliacao/**
+jobs:
+  medicao:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: requisitos
+        run: |
+          if [ -z "$GEMINI_API_KEY" ]; then
+            echo "::warning::Não medido: falta o segredo GEMINI_API_KEY."
+          elif ! ls avaliacao/resultados/gemini-*.json >/dev/null 2>&1; then
+            echo "::warning::Não medido: falta o resultado de referência do Gemini."
+          else
+            echo "medir=sim" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.requisitos.outputs.medir == 'sim'
+        uses: astral-sh/setup-uv@v7
+      - if: steps.requisitos.outputs.medir == 'sim'
+        run: uv run --locked python -m sentinela.medicao --avaliador gemini --conferir

@@ -1,5 +1,6 @@
 """Avaliador com o Gemini, pela Interactions API."""
 
+import hashlib
 import json
 
 import httpx
@@ -9,7 +10,6 @@ from pydantic import BaseModel, Field
 
 from sentinela.formatos import Afirmacao, Classificacao, PedidoVerificacao, ResultadoAnalise
 
-VERSAO_PROMPT = "gemini-v1"
 TEMPO_LIMITE_MS = 60_000
 
 INSTRUCOES = """\
@@ -34,6 +34,10 @@ Passos:
 4. Em `trecho_id`, informe o `id` do trecho que apoia ou contradiz. Em `sem_apoio`, deixe vazio.
 5. Em `justificativa`, explique em uma frase curta.
 """
+
+# O trecho final muda sozinho quando as instruções mudam. Assim, um teste percebe se o resultado
+# publicado foi medido com outra versão do prompt.
+VERSAO_PROMPT = f"gemini-v1-{hashlib.sha256(INSTRUCOES.encode()).hexdigest()[:8]}"
 
 # USD por 1 milhão de tokens (entrada, saída), nível pago "Standard".
 # Fonte: https://ai.google.dev/gemini-api/docs/pricing, consultada em 2026-12-26.

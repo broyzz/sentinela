@@ -2,6 +2,7 @@
 
 uv run python -m sentinela.medicao --avaliador simulado
 uv run python -m sentinela.medicao --avaliador gemini --salvar
+uv run python -m sentinela.medicao --avaliador simulado --conferir  (trava do GitHub Actions)
 """
 
 import argparse
@@ -20,6 +21,7 @@ from sentinela.formatos import Classificacao, PedidoVerificacao, ResultadoAnalis
 
 PASTA = Path("avaliacao")
 TRECHOS_POR_CASO = 3  # o trecho certo e dois de outros temas, como em uma busca real
+TOLERANCIA = 0.05  # queda aceita em cada métrica: cerca de 2 das 40 afirmações com problema
 TENTATIVAS = 3
 ESPERA_ENTRE_TENTATIVAS_S = 15
 
@@ -185,6 +187,32 @@ def salvar(medicao: Medicao) -> Path:
     return caminho
 
 
+def encontrar_pioras(atual: Medicao, referencia: Medicao) -> list[str]:
+    """Quedas maiores que a tolerância em relação ao resultado gravado."""
+    pioras = []
+    for metrica in ("precisao", "cobertura", "acerto_por_tipo"):
+        antes, agora = getattr(referencia, metrica), getattr(atual, metrica)
+        if round(antes - agora, 4) > TOLERANCIA:
+            pioras.append(f"{metrica} caiu de {antes:.1%} para {agora:.1%}")
+    return pioras
+
+
+def conferir(atual: Medicao) -> int:
+    """Devolve o código de saída: 1 reprova a mudança no GitHub Actions."""
+    caminho = caminho_do_resultado(atual.avaliador)
+    if not caminho.exists():
+        print(f"\nREPROVADO: não há referência em {caminho}. Grave uma com --salvar.")
+        return 1
+    referencia = Medicao.model_validate_json(caminho.read_text(encoding="utf-8"))
+    pioras = encontrar_pioras(atual, referencia)
+    if pioras:
+        print(f"\nREPROVADO: o detector piorou além de {TOLERANCIA:.0%}.")
+        print("\n".join(f"  - {piora}" for piora in pioras))
+        return 1
+    print(f"\nAPROVADO: nenhuma métrica caiu mais que {TOLERANCIA:.0%}.")
+    return 0
+
+
 def imprimir(medicao: Medicao) -> None:
     revisao = "com revisão humana" if medicao.revisao_humana else "SEM REVISÃO HUMANA"
     print(f"\n{medicao.avaliador} ({medicao.versao_prompt}), {medicao.total} afirmações, {revisao}")
@@ -203,7 +231,9 @@ def main() -> int:
     argumentos = argparse.ArgumentParser(description="Mede o detector com o conjunto rotulado")
     argumentos.add_argument("--avaliador", choices=["simulado", "gemini"], default="simulado")
     argumentos.add_argument("--pausa", type=float, default=0, help="segundos entre as chamadas")
-    argumentos.add_argument("--salvar", action="store_true", help="grava como referência")
+    acao = argumentos.add_mutually_exclusive_group()
+    acao.add_argument("--salvar", action="store_true", help="grava como referência")
+    acao.add_argument("--conferir", action="store_true", help="falha se piorar além da tolerância")
     opcoes = argumentos.parse_args()
 
     avaliador = criar_avaliador(settings.model_copy(update={"avaliador": opcoes.avaliador}))
@@ -211,6 +241,8 @@ def main() -> int:
     imprimir(medicao)
     if opcoes.salvar:
         print(f"\nResultado gravado em {salvar(medicao)}")
+    if opcoes.conferir:
+        return conferir(medicao)
     return 0
 
 
