@@ -80,7 +80,7 @@ Porta 8003. PostgreSQL na porta 5443 e Redis na 6383.
 - [ ] **T6.** Conjunto rotulado e medição do detector. *(conjunto e medição prontos, medidos com o avaliador
   simulado; falta medir o Gemini e o DeepEval, que dependem da chave, e a revisão humana dos rótulos)*
 - [x] **T7.** Langfuse e OpenTelemetry.
-- [ ] **T8.** Painel em Streamlit e alerta.
+- [x] **T8.** Painel em Streamlit e alerta.
 - [ ] **T9.** Trava no GitHub Actions e README.
 
 ## Decisões tomadas

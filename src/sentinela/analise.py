@@ -7,8 +7,9 @@ from uuid import UUID
 
 from langfuse import Langfuse
 
-from sentinela import banco, rastreamento
+from sentinela import banco, indicadores, rastreamento
 from sentinela.avaliadores import Avaliador
+from sentinela.config import settings
 from sentinela.formatos import Classificacao, PedidoVerificacao, ResultadoAnalise, Situacao
 from sentinela.privacidade import ocultar_dados_pessoais
 
@@ -86,6 +87,13 @@ def executar(
             len(resultado.afirmacoes),
             resultado.tempo_ms,
         )
+        try:
+            indicadores.alertar_se_passar_do_limite(
+                pool, settings, pedido.modelo, pedido.versao_prompt
+            )
+        except Exception:
+            # O resultado já está gravado: um erro aqui não pode repetir a análise.
+            log.exception("Não foi possível conferir o limite do alerta")
 
 
 def _avaliar(

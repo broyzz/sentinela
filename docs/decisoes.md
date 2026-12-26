@@ -131,3 +131,18 @@ enviar dados para fora por engano.
 
 **Arquivo próprio, `docker-compose.langfuse.yml`.** O Langfuse sobe seis contêineres. Separado, quem não
 usa não paga esse peso.
+
+## T8. Painel e alerta
+
+**Taxa por afirmação, não por resposta.** Uma resposta com um erro em dez afirmações é diferente de uma
+toda inventada. As contagens são somadas antes da divisão, para um dia com poucas análises não pesar
+igual a um dia cheio.
+
+**Uma taxa por avaliador.** O painel não mistura resultados do Gemini e do simulado, porque cada um erra
+de um jeito.
+
+**Dia no fuso de São Paulo**, pela data em que o pedido chegou.
+
+**Alerta calculado ao fim de cada análise**, por modelo e versão do prompt, nas últimas 24 horas. Exige ao
+menos 10 afirmações, para um único erro não disparar o aviso. Enquanto a taxa seguir alta, o aviso se
+repete a cada análise. Alternativa descartada: um agendador separado, que seria mais um processo.
