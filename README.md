@@ -83,6 +83,7 @@ flowchart LR
 - **Langfuse opcional e local.** Fora do ar, a análise continua.
 
 Os motivos e as alternativas descartadas estão em [docs/decisoes.md](docs/decisoes.md).
+A conferência de cada critério está em [docs/criterios-de-aceite.md](docs/criterios-de-aceite.md).
 
 ## Resultados
 
