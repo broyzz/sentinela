@@ -1,20 +1,10 @@
 from typing import Any
 
 import pytest
+from exemplos import pedido
 from pydantic import ValidationError
 
 from sentinela.formatos import PedidoVerificacao
-
-
-def pedido(**mudancas: Any) -> dict[str, Any]:
-    return {
-        "origem": "consulta-legal",
-        "modelo": "modelo-a",
-        "versao_prompt": "v1",
-        "pergunta": "Qual é o prazo?",
-        "resposta": "O prazo é de 7 dias.",
-        "trechos": [{"id": "cdc-art-49", "texto": "prazo de 7 dias"}],
-    } | mudancas
 
 
 def test_aceita_o_formato_da_spec() -> None:

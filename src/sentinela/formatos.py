@@ -98,6 +98,18 @@ class Afirmacao(BaseModel):
     justificativa: str = ""
 
 
+class ResultadoAnalise(BaseModel):
+    """O que o avaliador devolve e o banco guarda."""
+
+    afirmacoes: list[Afirmacao]
+    modelo_avaliador: str
+    versao_prompt_avaliador: str
+    tempo_ms: int = 0
+    tokens_entrada: int = 0
+    tokens_saida: int = 0
+    custo_usd: float | None = None  # None quando o preço do modelo não foi configurado
+
+
 class Verificacao(BaseModel):
     """Situação e resultado de uma análise."""
 

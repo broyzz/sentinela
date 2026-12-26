@@ -19,3 +19,17 @@ percebe uma troca de CPF entre a fonte e a resposta.
 
 **Limites extras.** A spec limita a resposta a 10.000 caracteres. O mesmo limite vale para a pergunta e
 cada trecho, porque textos sem limite tornariam o custo por análise imprevisível.
+
+## T2. Banco
+
+**SQL direto com psycopg.** São duas tabelas e poucas consultas. Alternativa descartada: SQLAlchemy com
+Alembic, que traria mais camadas do que o projeto precisa agora.
+
+**Tabelas criadas na inicialização, com `CREATE TABLE IF NOT EXISTS`.** Consequência: mudar uma coluna
+existente exige um comando manual. Se o esquema passar a mudar com frequência, vale adotar migrações.
+
+**`id_externo` é único por origem.** Dois sistemas diferentes podem usar o mesmo número sem colidir.
+
+**Testes sem Docker.** Localmente, usam um PostgreSQL embutido (`pixeltable-pgserver`) e um Redis
+simulado (`fakeredis`). No GitHub Actions, usam os serviços reais do `docker-compose.yml`. Assim,
+`uv run pytest` funciona em qualquer máquina e a integração real também é verificada.

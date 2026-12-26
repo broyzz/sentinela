@@ -1,0 +1,31 @@
+# Banco e fila do Sentinela. As senhas são só para uso local.
+name: sentinela
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: sentinela
+      POSTGRES_PASSWORD: sentinela
+      POSTGRES_DB: sentinela
+    ports: ["127.0.0.1:5443:5432"]
+    volumes: ["postgres_dados:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sentinela -h 127.0.0.1"]
+      interval: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    # Grava a fila em disco para não perder análises pendentes ao reiniciar.
+    command: ["redis-server", "--appendonly", "yes"]
+    ports: ["127.0.0.1:6383:6379"]
+    volumes: ["redis_dados:/data"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      retries: 20
+
+volumes:
+  postgres_dados:
+  redis_dados:
