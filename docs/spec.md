@@ -74,7 +74,7 @@ Porta 8003. PostgreSQL na porta 5443 e Redis na 6383.
 - [x] **T1.** Formatos de entrada e saída, com testes.
 - [x] **T2.** PostgreSQL e Redis no Docker Compose, e gravação.
 - [x] **T3.** Rota que recebe e rota que consulta.
-- [ ] **T4.** Fila, novas tentativas e proteção contra duplicidade.
+- [x] **T4.** Fila, novas tentativas e proteção contra duplicidade.
 - [ ] **T5.** Análise com avaliador simulado e depois com modelo real.
 - [ ] **T6.** Conjunto rotulado e medição do detector.
 - [ ] **T7.** Langfuse e OpenTelemetry.

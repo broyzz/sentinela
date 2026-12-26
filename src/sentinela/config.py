@@ -9,6 +9,8 @@ class Settings(BaseSettings):
     log_level: str = "INFO"
     database_url: str = "postgresql://sentinela:sentinela@127.0.0.1:5443/sentinela"
     redis_url: str = "redis://127.0.0.1:6383/0"
+    avaliador: str = "simulado"
+    espera_nova_tentativa_ms: int = 2_000
 
 
 settings = Settings()

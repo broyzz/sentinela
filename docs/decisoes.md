@@ -41,3 +41,27 @@ do prompt, mas a interface da spec só previa a consulta por `id`. A spec foi at
 
 **`id_externo` repetido com conteúdo diferente devolve a análise original.** É o que o R3 pede. Quem
 quiser analisar um conteúdo novo deve enviar outro `id_externo`.
+
+## T4. Fila
+
+| Biblioteca | Novas tentativas | Duplicidade | Windows | Observação |
+|---|---|---|---|---|
+| **Dramatiq** (escolhida) | Prontas, com espera crescente | Não tem; feita no banco | Funciona | Reentrega mensagens de um trabalhador que caiu |
+| RQ | Prontas | Por `job_id` | O trabalhador padrão usa `fork`, que não existe no Windows | Exigiria outro tipo de trabalhador para desenvolver aqui |
+| arq | Prontas | Por `job_id` | Funciona | Só assíncrona; o restante do projeto é síncrono |
+| Celery | Prontas | Não tem | Sem suporte oficial | Muito mais configuração |
+
+**A duplicidade é resolvida no PostgreSQL, com restrição de unicidade.** Vale mesmo com pedidos
+simultâneos e não expira, ao contrário de uma chave na fila.
+
+**O banco conta as tentativas, não a fila.** Assim a consulta mostra a contagem e o motivo real. O limite
+da fila (20) é maior de propósito: cobre o PostgreSQL fora do ar, sem gastar as 3 tentativas do modelo.
+
+**Redis fora do ar no recebimento devolve 503 e descarta o registro.** Quem enviou sabe que precisa
+repetir, e o reenvio com o mesmo `id_externo` funciona.
+
+**Limitações conhecidas:**
+- Se a API cair entre gravar e enfileirar, o registro fica `pendente` e não é analisado. Resolver exigiria
+  uma varredura periódica; a janela é de milissegundos e o custo não se justifica agora.
+- A fila entrega "pelo menos uma vez". Se um trabalhador cair no meio, o modelo pode ser chamado de novo,
+  mas só um resultado é gravado.

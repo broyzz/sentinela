@@ -8,13 +8,15 @@ from uuid import UUID
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, status
 
-from sentinela import banco
+from sentinela import banco, fila
 from sentinela.config import settings
 from sentinela.formatos import PedidoVerificacao, Verificacao, VerificacaoRecebida
 
 logging.basicConfig(
     level=settings.log_level, format="%(asctime)s %(levelname)s %(name)s %(message)s"
 )
+
+log = logging.getLogger(__name__)
 
 
 @asynccontextmanager
@@ -44,7 +46,17 @@ def health() -> dict[str, str]:
 @app.post("/verificacoes", status_code=status.HTTP_202_ACCEPTED)
 def receber(pedido: PedidoVerificacao, pool: PoolDoBanco) -> VerificacaoRecebida:
     """Registra o pedido e responde na hora. A análise acontece depois, em segundo plano."""
-    id, _ = banco.registrar_pedido(pool, pedido)
+    id, novo = banco.registrar_pedido(pool, pedido)
+    if novo:
+        try:
+            fila.enfileirar(id)
+        except fila.FilaIndisponivel as erro:
+            # Sem remover, o reenvio acharia este registro e a análise nunca aconteceria.
+            banco.remover_pendente(pool, id)
+            log.error("Fila indisponível; pedido recusado: %s", erro)
+            raise HTTPException(
+                status.HTTP_503_SERVICE_UNAVAILABLE, "Fila indisponível. Envie de novo."
+            ) from erro
     return VerificacaoRecebida(id=id)
 
 
