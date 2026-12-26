@@ -33,3 +33,11 @@ existente exige um comando manual. Se o esquema passar a mudar com frequência, 
 **Testes sem Docker.** Localmente, usam um PostgreSQL embutido (`pixeltable-pgserver`) e um Redis
 simulado (`fakeredis`). No GitHub Actions, usam os serviços reais do `docker-compose.yml`. Assim,
 `uv run pytest` funciona em qualquer máquina e a integração real também é verificada.
+
+## T3. Rotas
+
+**Rota nova: `GET /verificacoes` com filtros.** O critério de aceite do R5 pede filtro por modelo e versão
+do prompt, mas a interface da spec só previa a consulta por `id`. A spec foi atualizada.
+
+**`id_externo` repetido com conteúdo diferente devolve a análise original.** É o que o R3 pede. Quem
+quiser analisar um conteúdo novo deve enviar outro `id_externo`.

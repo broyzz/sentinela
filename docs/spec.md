@@ -42,6 +42,8 @@ Porta 8003. PostgreSQL na porta 5443 e Redis na 6383.
 ```
 
 - `GET /verificacoes/{id}` devolve `pendente`, `concluida` ou `falhou`, com as afirmações.
+- `GET /verificacoes?modelo=&versao_prompt=&limite=` lista as mais recentes com esses filtros. Incluída na T3
+  porque o critério de aceite do R5 pede o filtro e a interface original não tinha rota para ele.
 
 ## Critérios de aceite
 - **R1:** dado um pedido válido, então recebo 202 em menos de 500 ms, mesmo com o modelo lento.
@@ -71,7 +73,7 @@ Porta 8003. PostgreSQL na porta 5443 e Redis na 6383.
 ## Tarefas
 - [x] **T1.** Formatos de entrada e saída, com testes.
 - [x] **T2.** PostgreSQL e Redis no Docker Compose, e gravação.
-- [ ] **T3.** Rota que recebe e rota que consulta.
+- [x] **T3.** Rota que recebe e rota que consulta.
 - [ ] **T4.** Fila, novas tentativas e proteção contra duplicidade.
 - [ ] **T5.** Análise com avaliador simulado e depois com modelo real.
 - [ ] **T6.** Conjunto rotulado e medição do detector.
