@@ -7,7 +7,7 @@ from uuid import UUID
 import dramatiq
 import pytest
 import redis
-from exemplos import pedido, resultado
+from dados_de_teste import pedido, resultado
 from fastapi.testclient import TestClient
 
 from sentinela import analise, banco, fila

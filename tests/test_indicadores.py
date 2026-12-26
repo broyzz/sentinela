@@ -2,7 +2,7 @@ import logging
 from datetime import timedelta
 
 import pytest
-from exemplos import pedido_validado, resultado
+from dados_de_teste import pedido_validado, resultado
 
 from sentinela import analise, banco, indicadores
 from sentinela.config import Settings

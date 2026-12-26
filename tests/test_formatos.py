@@ -1,7 +1,7 @@
 from typing import Any
 
 import pytest
-from exemplos import pedido
+from dados_de_teste import pedido
 from pydantic import ValidationError
 
 from sentinela.formatos import PedidoVerificacao

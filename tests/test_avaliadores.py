@@ -3,7 +3,7 @@ from typing import Any
 
 import httpx
 import pytest
-from exemplos import pedido_validado
+from dados_de_teste import pedido_validado
 
 from sentinela import analise, banco
 from sentinela.avaliadores import ConfiguracaoIncompleta, criar_avaliador

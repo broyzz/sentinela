@@ -2,7 +2,7 @@ from collections.abc import Iterator
 from uuid import uuid4
 
 import pytest
-from exemplos import pedido, resultado
+from dados_de_teste import pedido, resultado
 from fastapi.testclient import TestClient
 
 from sentinela import banco

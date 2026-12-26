@@ -1,7 +1,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from uuid import uuid4
 
-from exemplos import pedido_validado, resultado
+from dados_de_teste import pedido_validado, resultado
 
 from sentinela import banco
 from sentinela.formatos import Classificacao, Situacao

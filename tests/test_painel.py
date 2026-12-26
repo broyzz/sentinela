@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 import streamlit as st
-from exemplos import pedido_validado, resultado
+from dados_de_teste import pedido_validado, resultado
 from streamlit.testing.v1 import AppTest
 
 from sentinela import banco
