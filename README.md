@@ -1,9 +1,16 @@
 # Sentinela
 
 [![CI](https://github.com/broyzz/sentinela/actions/workflows/ci.yml/badge.svg)](https://github.com/broyzz/sentinela/actions/workflows/ci.yml)
+[![Python 3.13+](https://img.shields.io/badge/python-3.13+-blue.svg)](pyproject.toml)
+[![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-green.svg)](LICENSE)
 
 Confere se cada afirmação de uma resposta de IA tem apoio nas fontes, registra o resultado e mostra a
 evolução da taxa de alucinação.
+
+> **In English:** hallucination monitoring for AI answers. Each claim in an answer is checked against its sources
+> and labeled as supported, contradicted or unsupported. FastAPI receives the request, a Dramatiq worker analyzes
+> it in the background, and a Streamlit dashboard shows the hallucination rate per model and prompt version. A
+> quality gate in CI fails the build when the detector gets worse.
 
 ## O problema
 
@@ -181,3 +188,7 @@ uv run mypy
 Os testes não precisam de Docker nem de chave: usam um PostgreSQL embutido, um Redis simulado e o avaliador
 simulado. Um teste é pulado na sua máquina porque exige um Langfuse real. Ele roda no GitHub Actions, em
 [langfuse.yml](.github/workflows/langfuse.yml).
+
+## Licença
+
+[MIT](LICENSE).
