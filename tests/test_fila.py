@@ -101,8 +101,8 @@ def test_pedido_repetido_gera_uma_so_analise(
 def test_mensagem_entregue_de_novo_nao_repete_a_analise(pool: banco.Pool) -> None:
     avaliador = AvaliadorQueFalha()
     id, _ = banco.registrar_pedido(pool, PedidoVerificacao.model_validate(pedido()))
-    analise.executar(pool, avaliador, id)
-    analise.executar(pool, avaliador, id)
+    analise.executar(pool, lambda: avaliador, id)
+    analise.executar(pool, lambda: avaliador, id)
     assert avaliador.chamadas == 1
 
 

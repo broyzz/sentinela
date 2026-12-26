@@ -65,3 +65,32 @@ repetir, e o reenvio com o mesmo `id_externo` funciona.
   uma varredura periódica; a janela é de milissegundos e o custo não se justifica agora.
 - A fila entrega "pelo menos uma vez". Se um trabalhador cair no meio, o modelo pode ser chamado de novo,
   mas só um resultado é gravado.
+
+## T5. Avaliadores
+
+**Modelo padrão: `gemini-3.5-flash-lite`.** É o Flash-Lite estável mais recente, tem nível gratuito e custa
+US$ 0,30 / US$ 2,50 por milhão de tokens de entrada / saída (página de preços lida em 2026-12-26). Se a
+medição da T6 ficar abaixo da meta, o próximo a testar é o `gemini-3.8-flash`, mais caro.
+
+**Interactions API, e não `generateContent`.** É a que a documentação atual do Google recomenda.
+
+**`store=false`.** Por padrão, o Google guarda cada interação por até 55 dias. Atenção: no nível
+gratuito, o Google pode usar os dados enviados para melhorar produtos. Com dados de clientes, use o nível
+pago.
+
+**Repetição do SDK desligada.** Ele repete até 5 vezes por conta própria; somado às 3 tentativas da fila,
+uma falha geraria até 15 chamadas. Um teste cobre isso.
+
+**Uma única chamada separa e classifica.** Alternativa descartada: uma chamada para separar e outra por
+afirmação. Seria talvez mais precisa, mas multiplicaria o custo e o tempo.
+
+**Regras aplicadas depois do modelo.** Uma afirmação `apoiada` ou `contradita` precisa citar um trecho que
+existe. Sem isso, vira `sem_apoio`. É também o que garante o critério da lista de trechos vazia.
+
+**Proteção contra instruções no texto.** As regras ficam em `system_instruction` e o texto analisado vai
+separado, em JSON. Isso reduz o risco, mas não o elimina.
+
+**Custo desconhecido fica vazio.** Um modelo fora da tabela `PRECOS` grava custo nulo, em vez de zero.
+
+**O avaliador simulado compara palavras.** Existe para testar o sistema sem custo. Seus acertos não dizem
+nada sobre a qualidade do Gemini.

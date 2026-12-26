@@ -2,7 +2,9 @@
 
 from typing import Protocol
 
+from sentinela.avaliadores.gemini import AvaliadorGemini
 from sentinela.avaliadores.simulado import AvaliadorSimulado
+from sentinela.config import Settings
 from sentinela.formatos import PedidoVerificacao, ResultadoAnalise
 
 
@@ -10,7 +12,16 @@ class Avaliador(Protocol):
     def avaliar(self, pedido: PedidoVerificacao) -> ResultadoAnalise: ...
 
 
-def criar_avaliador(nome: str) -> Avaliador:
-    if nome == "simulado":
+class ConfiguracaoIncompleta(Exception):
+    pass
+
+
+def criar_avaliador(settings: Settings) -> Avaliador:
+    if settings.avaliador == "simulado":
         return AvaliadorSimulado()
-    raise ValueError(f"Avaliador desconhecido: {nome!r}. Use 'simulado'.")
+    chave = settings.gemini_api_key.get_secret_value()
+    if not chave:
+        raise ConfiguracaoIncompleta(
+            "Defina GEMINI_API_KEY no .env ou use AVALIADOR=simulado para testar sem modelo."
+        )
+    return AvaliadorGemini(chave, settings.modelo_avaliador)

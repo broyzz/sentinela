@@ -33,6 +33,7 @@ def pytest_configure() -> None:
     # Definido antes de importar o sentinela, que lê a configuração ao ser importado.
     os.environ["DATABASE_URL"] = os.environ.get("TEST_DATABASE_URL") or _postgres_embutido()
     os.environ["AVALIADOR"] = "simulado"
+    os.environ["GEMINI_API_KEY"] = ""
     os.environ["ESPERA_NOVA_TENTATIVA_MS"] = "50"
     os.environ["REDIS_URL"] = os.environ.get("TEST_REDIS_URL") or _redis_simulado()
 

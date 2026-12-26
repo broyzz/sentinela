@@ -34,7 +34,7 @@ def obter_pool() -> banco.Pool:
 
 @lru_cache
 def obter_avaliador() -> Avaliador:
-    return criar_avaliador(settings.avaliador)
+    return criar_avaliador(settings)
 
 
 # Quem encerra a análise após 3 falhas é o banco (analise.MAXIMO_TENTATIVAS). O max_retries maior
@@ -45,7 +45,7 @@ def obter_avaliador() -> Avaliador:
     max_backoff=60_000,
 )
 def analisar(id: str) -> None:
-    analise.executar(obter_pool(), obter_avaliador(), UUID(id))
+    analise.executar(obter_pool(), obter_avaliador, UUID(id))
 
 
 def enfileirar(id: UUID) -> None:
