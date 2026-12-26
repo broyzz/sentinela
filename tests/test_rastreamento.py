@@ -67,12 +67,15 @@ def test_falha_aparece_no_rastro_sem_dados_pessoais(pool: banco.Pool) -> None:
     assert "[EMAIL]" in str(atributos["langfuse.observation.status_message"])
 
 
-def test_langfuse_fora_do_ar_nao_atrapalha(pool: banco.Pool) -> None:
+def test_langfuse_fora_do_ar_nao_atrapalha(
+    pool: banco.Pool, caplog: pytest.LogCaptureFixture
+) -> None:
     cliente = Langfuse(
         public_key=f"pk-lf-{uuid4()}",
         secret_key="sk-lf-teste",
         base_url="http://127.0.0.1:1",  # porta sem nenhum serviço
         tracer_provider=TracerProvider(),
+        timeout=1,  # limita as novas tentativas de envio, que por padrão duram 10 s
     )
     id, _ = banco.registrar_pedido(pool, pedido_validado())
     inicio = time.perf_counter()
@@ -80,6 +83,12 @@ def test_langfuse_fora_do_ar_nao_atrapalha(pool: banco.Pool) -> None:
     assert time.perf_counter() - inicio < 2
     gravada = banco.buscar(pool, id)
     assert gravada is not None and gravada.situacao == Situacao.CONCLUIDA
+
+    # Encerrar aqui prova que o envio foi tentado e falhou sem lançar erro. Sem isto, o SDK
+    # tentaria de novo ao fim do pytest, com espera e mensagens de erro no terminal.
+    cliente.shutdown()
+    assert "Failed to export span" in caplog.text
+    assert "Failed to send 1 scores to Langfuse" in caplog.text
 
 
 def test_sem_chaves_fica_desligado(pool: banco.Pool) -> None:
@@ -97,7 +106,10 @@ def _esperar[T](consultar: Callable[[], T], segundos: int = 90) -> T:
     return encontrado
 
 
-@pytest.mark.skipif("TEST_LANGFUSE_URL" not in os.environ, reason="exige um Langfuse real")
+@pytest.mark.skipif(
+    "TEST_LANGFUSE_URL" not in os.environ,
+    reason="exige um Langfuse real; roda no GitHub Actions, em langfuse.yml",
+)
 def test_langfuse_real_recebe_etapas_e_nota(pool: banco.Pool) -> None:
     cliente = Langfuse(
         public_key=os.environ["TEST_LANGFUSE_PUBLIC_KEY"],
