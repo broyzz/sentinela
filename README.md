@@ -34,10 +34,10 @@ tela e não são resultados de nenhum modelo. Para ver igual: `uv run python exe
 | Parte | Como foi verificada |
 |---|---|
 | API, fila, banco, painel e alerta | Executados de verdade, com o avaliador simulado |
-| PostgreSQL e Redis do `docker-compose.yml` | Testados no GitHub Actions, com os serviços reais |
+| PostgreSQL e Redis do `docker-compose.yml` | Testados no Docker Desktop (Windows) e no GitHub Actions |
 | Langfuse | Testado no GitHub Actions contra um Langfuse real, com leitura das etapas e da nota |
-| Avaliador com Gemini | **Só com respostas HTTP simuladas.** Falta executar com uma chave real |
-| Comparação com o DeepEval | **Só com respostas HTTP simuladas.** Falta executar com uma chave real |
+| Avaliador com Gemini | Executado de verdade em 2026-12-27, nas 60 afirmações do conjunto |
+| Comparação com o DeepEval | **Só com respostas HTTP simuladas.** Falta medir com o Gemini real |
 
 ## Como rodar
 
@@ -126,9 +126,12 @@ Conjunto com 60 afirmações fictícias, 20 de cada tipo, criadas por IA e **sem
 | Avaliador | Data | Precisão | Cobertura | Acerto por tipo | Tempo médio | Custo médio |
 |---|---|---|---|---|---|---|
 | Simulado (`regras-v1`) | 2026-12-26 | 68,0% | 85,0% | 50,0% | menos de 1 ms | US$ 0 |
-| Gemini (`gemini-3.5-flash-lite`) | ainda não medido | — | — | — | — | — |
+| **Gemini** (`gemini-3.5-flash-lite`) | 2026-12-27 | **100,0%** | **100,0%** | **100,0%** | 1.512 ms | US$ 0,00039 |
 | DeepEval com Gemini | ainda não medido | — | — | — | — | — |
 | *Meta da spec* | | *80%* | *80%* | | | |
+
+O Gemini passou da meta, mas o conjunto é pequeno, fácil e foi medido uma única vez: **100% aqui não quer dizer
+que ele não erra**. O custo é o preço da camada paga; a medição usou a gratuita.
 
 O avaliador simulado compara palavras e **não atinge a meta de precisão**. Acusar tudo como problema já
 daria 66,7% de precisão neste conjunto. Ele existe para testar o sistema sem custo, não para uso real.

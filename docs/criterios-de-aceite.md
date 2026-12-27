@@ -10,7 +10,7 @@ processo.
 | R2: falha uma vez, termina na segunda | Atendido | `test_termina_na_segunda_tentativa` |
 | R2: 3 falhas viram `falhou` com motivo | Atendido | `test_tres_falhas_encerram_com_o_motivo` e execução sem a chave do Gemini |
 | R3: mesmo `id_externo`, mesmo `id` | Atendido | `test_pedido_repetido_gera_uma_so_analise`, 20 pedidos simultâneos em `test_banco.py` e execução |
-| R4: 7 dias contra 30 dias é `contradita` | **Parcial** | Atendido com o simulado, em teste e na execução. Falta com o Gemini real |
+| R4: 7 dias contra 30 dias é `contradita` | Atendido | Com o simulado, em teste e na execução. Com o Gemini real, as 20 contradições do conjunto foram reconhecidas em 2026-12-27 |
 | R4: sem trechos, tudo `sem_apoio` | Atendido | Regra fixa, que vale para qualquer avaliador (`aplicar_regras`). Teste e execução |
 | R5: filtrar por modelo e versão do prompt | Atendido | `test_filtra_por_modelo_e_versao` e execução |
 | R6: Langfuse fora do ar não atrapalha | Atendido | `test_langfuse_fora_do_ar_nao_atrapalha`, que também confere que o envio falhou. Com ele no ar: fluxo "Langfuse real" no Actions |
@@ -20,8 +20,5 @@ processo.
 
 ## Pendências
 
-- Executar o avaliador com o Gemini real e medir precisão, cobertura, tempo e custo.
-  O comando já foi testado com respostas simuladas, incluindo limites e interrupções.
 - Medir o DeepEval com o mesmo modelo. Idem.
 - Revisar os 60 rótulos do conjunto.
-- Subir o `docker-compose.yml` nesta máquina. Ele já foi testado no GitHub Actions.
